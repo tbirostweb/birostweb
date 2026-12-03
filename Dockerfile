@@ -16,8 +16,8 @@ LABEL org.opencontainers.image.title="birostweb" \
       org.opencontainers.image.description="Site vitrine Birostweb - Theo Birost, developpeur web full-stack" \
       org.opencontainers.image.url="https://birostweb.fr"
 
-# Modules Apache nécessaires (réécriture, en-têtes de sécurité, cache)
-RUN a2enmod rewrite headers expires
+# Modules Apache nécessaires (réécriture, en-têtes de sécurité, cache, compression gzip + Brotli)
+RUN a2enmod rewrite headers expires deflate brotli
 
 # Config PHP de production (display_errors off, expose_php off, etc.)
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \

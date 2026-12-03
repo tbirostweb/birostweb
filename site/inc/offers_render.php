@@ -284,6 +284,17 @@ function offers_cta_html(array $o, string $indent): string
         . oe((string) ($o['cta_label'] ?? '')) . '</a>' . "\n";
 }
 
+/** Page dédiée d'une offre (maillage interne), null s'il n'y en a pas. */
+function offers_detail_url(string $id): ?string
+{
+    return [
+        'crea-vitrine' => '/creation-site-vitrine',
+        'crea-boutique' => '/boutique-en-ligne',
+        'crea-refonte' => '/refonte-site-web',
+        'crea-landing' => '/landing-page',
+    ][$id] ?? null;
+}
+
 /** Carte "offer" (onglet Création). */
 function offers_render_offer(array $o): string
 {
@@ -300,6 +311,9 @@ function offers_render_offer(array $o): string
     $h .= '        <h3>' . oe((string) ($o['title'] ?? '')) . '</h3>' . "\n";
     $h .= '        <p class="offer__promise">' . oe((string) ($o['description'] ?? '')) . '</p>' . "\n";
     $h .= '        <div class="offer__inc fold"><b>Inclus</b>' . oe((string) ($o['inc'] ?? '')) . '</div>' . "\n";
+    if ($more = offers_detail_url((string) ($o['id'] ?? ''))) {
+        $h .= '        <a class="offer__more" href="' . $more . '">Détails de l’offre : ' . oe(mb_strtolower((string) ($o['title'] ?? ''))) . '</a>' . "\n";
+    }
     $h .= '        <div class="offer__price"><div class="lbl">' . oe((string) ($o['price_label'] ?? ''))
         . '</div><div class="amt' . (str_contains((string) ($o['price'] ?? ''), '–') ? ' amt--range' : '') . '">' . offers_price_html($o, '')
         . '</div><div class="note">' . oe((string) ($o['price_note'] ?? '')) . '</div>'
@@ -389,53 +403,58 @@ function offers_render_tab(array $offers, string $tab): string
  */
 function offers_jsonld(array $content): array
 {
+    $out = [];
+    foreach (cs_offers($content) as $o) {
+        if (!empty($o['active']) && ($offer = offers_offer_ld($o))) {
+            $out[] = $offer;
+        }
+    }
+    return $out;
+}
+
+/** Offer schema.org d'une offre (prix tel que saisi dans l'admin), null si sans titre. */
+function offers_offer_ld(array $o): ?array
+{
     $nums = static function (string $s): array {
         $s = str_replace(["\xC2\xA0", "\xE2\x80\xAF", ' '], '', $s);
         preg_match_all('/\d+(?:[.,]\d+)?/', $s, $m);
         return array_map(static fn($n) => (float) str_replace(',', '.', $n) + 0, $m[0]);
     };
-    $out = [];
-    foreach (cs_offers($content) as $o) {
-        if (empty($o['active'])) {
-            continue;
-        }
-        $title = trim((string) ($o['title'] ?? ''));
-        if ($title === '') {
-            continue;
-        }
-        $service = ['@type' => 'Service', 'name' => $title];
-        $desc = trim((string) ($o['description'] ?? ''));
-        if ($desc !== '') {
-            $service['description'] = $desc;
-        }
-        $offer = ['@type' => 'Offer', 'itemOffered' => $service, 'priceCurrency' => 'EUR'];
-
-        $price = trim((string) ($o['price'] ?? ''));
-        $unit = strtolower(trim((string) ($o['price_unit'] ?? '')));
-        $n = $nums($price);
-        if ($n) {
-            if ($unit !== '') {
-                $code = strpos($unit, 'mois') !== false ? 'MON' : (strpos($unit, 'heure') !== false ? 'HUR' : '');
-                $spec = ['@type' => 'UnitPriceSpecification', 'price' => $n[0], 'priceCurrency' => 'EUR'];
-                if ($code !== '') {
-                    $spec['unitCode'] = $code;
-                    $spec['unitText'] = $code === 'MON' ? 'mois' : 'heure';
-                }
-                $offer['priceSpecification'] = $spec;
-            } elseif (count($n) >= 2) {
-                $offer['priceSpecification'] = [
-                    '@type' => 'PriceSpecification',
-                    'minPrice' => min($n[0], $n[1]),
-                    'maxPrice' => max($n[0], $n[1]),
-                    'priceCurrency' => 'EUR',
-                ];
-            } else {
-                $offer['priceSpecification'] = ['@type' => 'PriceSpecification', 'minPrice' => $n[0], 'priceCurrency' => 'EUR'];
-            }
-        } elseif (stripos($price, 'gratuit') !== false) {
-            $offer['price'] = 0;
-        }
-        $out[] = $offer;
+    $title = trim((string) ($o['title'] ?? ''));
+    if ($title === '') {
+        return null;
     }
-    return $out;
+    $service = ['@type' => 'Service', 'name' => $title];
+    $desc = trim((string) ($o['description'] ?? ''));
+    if ($desc !== '') {
+        $service['description'] = $desc;
+    }
+    $offer = ['@type' => 'Offer', 'itemOffered' => $service, 'priceCurrency' => 'EUR'];
+
+    $price = trim((string) ($o['price'] ?? ''));
+    $unit = strtolower(trim((string) ($o['price_unit'] ?? '')));
+    $n = $nums($price);
+    if ($n) {
+        if ($unit !== '') {
+            $code = strpos($unit, 'mois') !== false ? 'MON' : (strpos($unit, 'heure') !== false ? 'HUR' : '');
+            $spec = ['@type' => 'UnitPriceSpecification', 'price' => $n[0], 'priceCurrency' => 'EUR'];
+            if ($code !== '') {
+                $spec['unitCode'] = $code;
+                $spec['unitText'] = $code === 'MON' ? 'mois' : 'heure';
+            }
+            $offer['priceSpecification'] = $spec;
+        } elseif (count($n) >= 2) {
+            $offer['priceSpecification'] = [
+                '@type' => 'PriceSpecification',
+                'minPrice' => min($n[0], $n[1]),
+                'maxPrice' => max($n[0], $n[1]),
+                'priceCurrency' => 'EUR',
+            ];
+        } else {
+            $offer['priceSpecification'] = ['@type' => 'PriceSpecification', 'minPrice' => $n[0], 'priceCurrency' => 'EUR'];
+        }
+    } elseif (stripos($price, 'gratuit') !== false) {
+        $offer['price'] = 0;
+    }
+    return $offer;
 }

@@ -1,15 +1,4 @@
-# Moteurs de recherche : accès complet.
 User-agent: *
 Allow: /
-Disallow: /admin/
-
-# Recherche ChatGPT (affichage dans les réponses) : autorisé.
-User-agent: OAI-SearchBot
-Allow: /
-Disallow: /admin/
-
-# Collecte pour l'entraînement des modèles d'OpenAI : refusée (choix de Théo).
-User-agent: GPTBot
-Disallow: /
 
 Sitemap: https://birostweb.fr/sitemap.xml

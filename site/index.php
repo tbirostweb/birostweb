@@ -13,12 +13,21 @@ $contactFormToken = hash_hmac('sha256', (string) $contactFormTs, $contactSecret)
 
 // Contenu dynamique des offres (ContentStore). Lecture résiliente : en cas de
 // souci de stockage, on retombe sur le seed en mémoire (le site ne casse pas).
-require __DIR__ . '/inc/site.php';
-$siteContent = site_content();
-$homePage = site_page('/');
+require __DIR__ . '/inc/offers_render.php';
+try {
+    $siteContent = cs_make_store()->get();
+} catch (\Throwable $e) {
+    $siteContent = cs_default_content();
+}
 $offersByTab = cs_offers_by_tab($siteContent);
 
-// asset() (cache-busting ?v=) est défini dans inc/site.php.
+// Cache-busting : ajoute ?v=<empreinte du contenu> aux fichiers statiques.
+// Le .htaccess met ces URL versionnées en cache 1 an : dès qu'un fichier
+// change, son empreinte (donc son URL) change et le navigateur le recharge.
+function asset(string $path): string {
+    $file = __DIR__ . '/' . ltrim($path, '/');
+    return is_file($file) ? $path . '?v=' . substr(md5_file($file), 0, 8) : $path;
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -38,7 +47,7 @@ $offersByTab = cs_offers_by_tab($siteContent);
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:url" content="https://birostweb.fr/">
-<meta property="og:site_name" content="Birostweb">
+<meta property="og:site_name" content="Théo Birost">
 <meta property="og:image" content="https://birostweb.fr/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -56,13 +65,11 @@ $offersByTab = cs_offers_by_tab($siteContent);
 <link rel="preload" href="/fonts/ibmplexsanscondensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= asset('/fonts/fonts.css') ?>">
 <link rel="manifest" href="<?= asset('/site.webmanifest') ?>">
-<?= ld_script(['@context' => 'https://schema.org', '@graph' => [
-    ld_business() + (($ldOffers = offers_jsonld($siteContent)) ? ['makesOffer' => $ldOffers] : []),
-    ld_website(),
-    ['@type' => 'WebPage', '@id' => SITE_URL . '/#webpage', 'url' => SITE_URL . '/', 'name' => $homePage['title'],
-     'description' => $homePage['description'], 'inLanguage' => 'fr-FR', 'isPartOf' => ['@id' => SITE_URL . '/#website'],
-     'about' => ['@id' => SITE_URL . '/#business'], 'dateModified' => $homePage['updated']],
-]]) ?>
+<script type="application/ld+json"><?= json_encode(array_merge(json_decode(<<<'LDJSON'
+{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://birostweb.fr/#business","name":"Birostweb — Théo Birost","description":"Développeur web full-stack indépendant : sites vitrines, boutiques et applications sur-mesure, du design au déploiement.","url":"https://birostweb.fr/","email":"contact@theo-birost.fr","telephone":"+33659753908","address":{"@type":"PostalAddress","addressLocality":"Bréviandes","postalCode":"10450","addressRegion":"Grand Est","addressCountry":"FR"},"areaServed":["France","Troyes","Aube"],"logo":"https://birostweb.fr/favicon.png","image":"https://birostweb.fr/og-image.png","founder":{"@type":"Person","name":"Théo Birost"},"sameAs":["https://www.instagram.com/birost.web/","https://github.com/tbirostweb","https://www.linkedin.com/company/birostweb/"],"priceRange":"€€"}
+LDJSON
+, true), ($ldOffers = offers_jsonld($siteContent)) ? ['makesOffer' => $ldOffers] : []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://birostweb.fr/#website","url":"https://birostweb.fr/","name":"Birostweb — Théo Birost","inLanguage":"fr-FR","publisher":{"@id":"https://birostweb.fr/#business"}},{"@type":"WebPage","@id":"https://birostweb.fr/#webpage","url":"https://birostweb.fr/","name":"Développeur web freelance | Sites sur mesure — Birostweb","inLanguage":"fr-FR","isPartOf":{"@id":"https://birostweb.fr/#website"},"about":{"@id":"https://birostweb.fr/#business"}}]}</script>
 <style>
 /* ================= TOKENS ================= */
 :root{
@@ -442,7 +449,6 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
 </style>
 <link rel="stylesheet" href="<?= asset('/css/studio.css') ?>">
 <link rel="stylesheet" href="<?= asset('/css/banner.css') ?>">
-<link rel="stylesheet" href="<?= asset('/css/shell.css') ?>">
 <!-- Animations : GSAP auto-hébergé (CSP 'self'), voir js/motion/ -->
 <link rel="stylesheet" href="<?= asset('/css/motion.css') ?>">
 <script src="<?= asset('/js/no-track.js') ?>"></script>
@@ -459,7 +465,20 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
 <body>
 
 <!-- ============ NAV ============ -->
-<?= site_nav_html() ?>
+<header class="nav">
+  <div class="wrap nav__in">
+    <a href="#top" class="brand"><b></b>Birostweb</a>
+    <nav class="nav__links" id="menu">
+      <a href="#realisations">Réalisations</a>
+      <a href="#offres">Offres</a>
+      <a href="#approche">Approche</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact" class="btn btn-accent">Devis gratuit</a>
+    </nav>
+    <button class="nav__toggle" id="toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+<?= cs_banner_html(cs_banner($siteContent)) ?>
+</header>
 
 <main id="top">
 
@@ -469,7 +488,7 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
     <div>
       <span class="chip"><b></b>Disponible · Devis sous 48h</span>
       <h1>Création de sites web sur mesure, <span class="accent">partout en France</span>.</h1>
-      <p class="hero__sub">Je suis Théo Birost, développeur web freelance basé <a href="/developpeur-web-troyes" class="inline-link">près de Troyes</a>. J’accompagne les indépendants et les petites entreprises partout en France, à distance. Création, refonte ou boutique en ligne : vous échangez directement avec moi, du premier appel à la mise en ligne.</p>
+      <p class="hero__sub">Je suis Théo Birost, développeur web freelance basé près de Troyes. J’accompagne les indépendants et les petites entreprises partout en France, à distance. Création, refonte ou boutique en ligne : vous échangez directement avec moi, du premier appel à la mise en ligne.</p>
       <div class="hero__cta">
         <a href="#contact" class="btn btn-accent btn-lg">Demander un devis gratuit
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -520,11 +539,10 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
           <h3>Maison du Bonheur</h3>
           <span class="project__ctx">Site de réservation · Deux logements touristiques</span>
           <button type="button" class="fold-toggle" aria-expanded="false"><span>Voir le détail</span></button>
-          <p class="fold">Le site vitrine de deux appartements meublés à Troyes. J'ai mis en avant les logements, les avis des voyageurs et l'accueil de l'hôtesse, avec un parcours clair qui mène jusqu'à la réservation. Un site rapide et soigné, pensé pour donner envie de poser ses valises.</p>
+          <p class="fold">Le site vitrine de deux appartements meublés à Troyes et Sainte-Savine. J'ai mis en avant les logements, les avis des voyageurs et l'accueil de l'hôtesse, avec un parcours clair qui mène jusqu'à la réservation. Un site rapide et soigné, pensé pour donner envie de poser ses valises.</p>
           <p class="project__role fold"><b>Mon rôle</b>Seul développeur, de la conception à la mise en ligne, pendant mon stage à la SCI Birost.</p>
           <div class="tags fold"><span class="tag">Vue 3</span><span class="tag">Vite</span><span class="tag">JavaScript</span><span class="tag">SEO</span></div>
           <div class="project__links">
-            <a class="plink" href="/realisations/maison-du-bonheur">Lire l’étude de cas</a>
             <a class="plink" href="https://maisondubonheurstesavine.fr/" target="_blank" rel="noopener">Voir le site
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
           </div>
@@ -545,7 +563,6 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
           <p class="project__role fold"><b>Mon rôle</b>Seul développeur sur le projet, de l'intégration au déploiement, pendant mon stage chez AER BFC.</p>
           <div class="tags fold"><span class="tag">WordPress</span><span class="tag">ACF</span><span class="tag">CPT UI</span><span class="tag">TranslatePress</span><span class="tag">PHP</span><span class="tag">SEO</span></div>
           <div class="project__links">
-            <a class="plink" href="/realisations/hydrogen-business-for-climate">Lire l’étude de cas</a>
             <a class="plink" href="https://www.hydrogenbusinessforclimate.com" target="_blank" rel="noopener">Voir le site en ligne
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
           </div>
@@ -566,7 +583,6 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
           <p class="project__role fold"><b>Mon rôle</b>Conception et développement complet, du front à l'API.</p>
           <div class="tags fold"><span class="tag">Vue 3</span><span class="tag">Vite</span><span class="tag">JavaScript</span><span class="tag">API</span></div>
           <div class="project__links">
-            <a class="plink" href="/realisations/generique">Lire l’étude de cas</a>
             <a class="plink" href="https://generique.theo-birost.fr" target="_blank" rel="noopener">Voir le projet
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
           </div>
@@ -587,7 +603,6 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
           <p class="project__role fold"><b>Mon rôle</b>Conception et développement complet, du front au back.</p>
           <div class="tags fold"><span class="tag">HTML</span><span class="tag">Tailwind</span><span class="tag">PHP</span><span class="tag">Docker</span></div>
           <div class="project__links">
-            <a class="plink" href="/realisations/jeu-du-clicker">Lire l’étude de cas</a>
             <a class="plink" href="https://portfolio.theo-birost.fr/clicker/" target="_blank" rel="noopener">Voir le projet
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
           </div>
@@ -818,9 +833,7 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
           <div class="mrow"><span class="mk">Mail</span><span class="mv"><a href="mailto:contact@theo-birost.fr">contact@theo-birost.fr</a></span></div>
           <div class="mrow"><span class="mk">GitHub</span><span class="mv"><a href="https://github.com/tbirostweb" target="_blank" rel="noopener">github.com/tbirostweb</a></span></div>
           <div class="mrow"><span class="mk">LinkedIn</span><span class="mv"><a href="https://www.linkedin.com/company/birostweb/" target="_blank" rel="noopener">linkedin.com/company/birostweb</a></span></div>
-          <div class="mrow"><span class="mk">Adresse</span><span class="mv"><?= h(NAP_LOCALITY) ?> (<?= h(NAP_POSTCODE) ?>), près de Troyes · Aube</span></div>
-          <div class="mrow"><span class="mk">Zone</span><span class="mv"><a href="/developpeur-web-troyes">Troyes</a>, <a href="/creation-site-internet-aube">l’Aube</a> · France entière à distance</span></div>
-          <div class="mrow"><span class="mk">SIRET</span><span class="mv"><?= h(NAP_SIRET) ?> · <a href="/mentions-legales.html">mentions légales</a></span></div>
+          <div class="mrow"><span class="mk">Zone</span><span class="mv">Troyes &amp; Aube · France entière à distance</span></div>
         </div>
       </div>
       <form class="form" id="cform" method="post" action="send_mail.php">
@@ -889,7 +902,17 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
 <div class="sticky-cta"><a href="#contact" class="btn btn-accent">Demander un devis gratuit</a></div>
 
 <!-- ============ FOOTER ============ -->
-<?= site_footer_html() ?>
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__in">
+      <span class="footer__b">Théo Birost — Développeur web full-stack</span>
+      <nav class="footer__l">
+        <a href="#realisations">Réalisations</a><a href="#offres">Offres</a><a href="#approche">Approche</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="/mentions-legales.html">Mentions légales</a><a href="/cgv.html">CGV</a><a href="#" data-consent-open hidden>Cookies</a><a href="#top">↑ Haut</a>
+      </nav>
+    </div>
+    <div class="footer__meta"><span>© 2026 Théo Birost · Troyes &amp; Aube · France à distance</span><span>Micro-entreprise · Développement web sur-mesure</span></div>
+  </div>
+</footer>
 
 <script>
 // Menu mobile

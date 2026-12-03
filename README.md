@@ -17,27 +17,16 @@ birostweb/
 ├── tools/content-migrate.php  # migration / sauvegarde du contenu (copié dans /opt/birostweb)
 ├── .dockerignore
 └── site/                 # racine web (DocumentRoot)
-    ├── index.php         # accueil (génère le jeton anti-spam du formulaire)
-    ├── inc/site.php      # registre des pages (titres, descriptions, dates), menu, pied de page, JSON-LD
-    ├── pages/            # pages dédiées servies en URL propres (/creation-site-vitrine, /realisations/…)
-    ├── sitemap.php       # /sitemap.xml généré depuis le registre (lastmod = champ `updated`)
+    ├── index.php         # page (génère le jeton anti-spam du formulaire)
     ├── send_mail.php     # endpoint du formulaire (validation + SMTP)
     ├── .htaccess         # en-têtes de sécurité + CSP + blocage fichiers sensibles
     ├── favicon.png       # icône BW
     ├── og-image.png      # image de partage réseaux sociaux (1200×630)
-    ├── robots.txt
+    ├── robots.txt / sitemap.xml
     ├── img/              # captures des projets (hydrogen, clicker)
     ├── fonts/            # polices IBM Plex auto-hébergées (RGPD, 0 requête Google)
     └── .well-known/security.txt
 ```
-
-## Ajouter ou modifier une page
-
-1. Créer `site/pages/<chemin>.php` (modèle : `site/pages/creation-site-vitrine.php`).
-2. Déclarer la page dans `site_pages()` (`site/inc/site.php`) : titre (~55 car.), description (~150 car.),
-   fil d'Ariane, `updated` = date de la modification du contenu. Elle apparaît alors dans le sitemap.
-3. Mettre à jour `updated` à chaque modification réelle du texte d'une page.
-4. Les prix ne s'écrivent jamais en dur : `site_offer_price_html('<id offre>')` lit l'admin (promos comprises).
 
 ## Sécurité
 

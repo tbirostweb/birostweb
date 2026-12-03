@@ -295,15 +295,18 @@ function offers_render_offer(array $o): string
     if (!empty($o['badge'])) {
         $h .= '        <span class="offer__badge">' . oe((string) $o['badge']) . '</span>' . "\n";
     }
-    $h .= '        <div class="offer__top"><span class="offer__n">' . oe((string) ($o['number'] ?? ''))
-        . '</span><span class="tag">' . oe((string) ($o['tag'] ?? '')) . '</span></div>' . "\n";
+    // Le numéro (« OFFRE 01 ») n'est plus affiché ; l'étiquette seulement si elle ajoute une info au titre.
+    $tag = trim((string) ($o['tag'] ?? ''));
+    if ($tag !== '' && mb_strtolower($tag) !== mb_strtolower(trim((string) ($o['title'] ?? '')))) {
+        $h .= '        <div class="offer__top"><span class="tag">' . oe($tag) . '</span></div>' . "\n";
+    }
     $h .= '        <h3>' . oe((string) ($o['title'] ?? '')) . '</h3>' . "\n";
     $h .= '        <p class="offer__promise">' . oe((string) ($o['description'] ?? '')) . '</p>' . "\n";
     $h .= '        <div class="offer__inc fold"><b>Inclus</b>' . oe((string) ($o['inc'] ?? '')) . '</div>' . "\n";
     $h .= '        <div class="offer__price"><div class="lbl">' . oe((string) ($o['price_label'] ?? ''))
         . '</div><div class="amt' . (str_contains((string) ($o['price'] ?? ''), '–') ? ' amt--range' : '') . '">' . offers_price_html($o, '')
         . '</div><div class="note">' . oe((string) ($o['price_note'] ?? '')) . '</div>'
-        . '<div class="indic">prix indicatif · devis gratuit</div></div>' . "\n";
+        . '<div class="indic">prix indicatif</div></div>' . "\n";
     $h .= offers_fold_toggle('        ');
     $h .= offers_cta_html($o, '        ');
     $h .= '      </article>';

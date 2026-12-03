@@ -1,19 +1,9 @@
-/* Bandeau d'annonce défilant (géré dans /admin, clé `banner` du ContentStore).
-   Placé dans <header class="nav"> : il reste collé sous le menu quand on descend. */
-html:has(.promo-bar){scroll-padding-top:128px}
-.promo-bar{background:var(--ink,#1c1a1a);color:#fff;font-family:var(--fm,ui-monospace,monospace);font-size:13px;letter-spacing:.04em;overflow:hidden;white-space:nowrap}
+/* Bandeau d'annonce (géré dans /admin, clé `banner` du ContentStore).
+   Placé dans <header class="nav"> : il reste collé sous le menu quand on descend.
+   Volontairement discret : une ligne fixe, sans défilement ni répétition. */
+html:has(.promo-bar){scroll-padding-top:120px}
+.promo-bar{background:var(--paper,#E5E2D6);color:var(--ink,#231F20);border-top:1px solid var(--line,#CFCABC);font-family:var(--fb,system-ui,sans-serif);font-size:13px;line-height:1.4;text-align:center}
 .promo-bar a{display:block;color:inherit;text-decoration:none}
-.promo-bar__track{display:inline-flex;padding:9px 0;animation:promo-scroll 40s linear infinite;will-change:transform}
-.promo-bar:hover .promo-bar__track{animation-play-state:paused}
-.promo-bar__grp{display:inline-flex;flex:none}
-.promo-bar__item{padding:0 28px}
-.promo-bar__item::after{content:"\2726";margin-left:56px;color:var(--accent,#f0451a)}
-@keyframes promo-scroll{to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){
-  .promo-bar{text-align:center;white-space:normal}
-  .promo-bar__track{animation:none;padding:9px 16px}
-  .promo-bar__grp[aria-hidden]{display:none}
-  .promo-bar__item{display:none;padding:0}
-  .promo-bar__item:first-child{display:inline}
-  .promo-bar__item::after{content:none}
-}
+.promo-bar a:hover .promo-bar__item{text-decoration:underline;text-underline-offset:3px}
+.promo-bar__item{display:block;padding:7px 16px}
+@media (max-width:600px){.promo-bar{font-size:12px;line-height:1.35}.promo-bar__item{padding:5px 12px}}

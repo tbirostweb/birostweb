@@ -685,7 +685,7 @@ function cs_promo_active(array $offer): bool
 }
 
 /* ============================================================
- *  Bandeau d'annonce (défilant, tout en haut du site) — géré dans /admin
+ *  Bandeau d'annonce (fixe, discret, tout en haut du site) — géré dans /admin
  * ============================================================ */
 
 /** Bandeau stocké (clé `banner`), avec valeurs par défaut : désactivé tant que rien n'est saisi. */
@@ -720,16 +720,14 @@ function cs_banner_link_ok(string $link): bool
     return (bool) preg_match('~^(#[A-Za-z0-9_-]*|/[^\s"\'<>]*|https://[^\s"\'<>]+)$~', $link);
 }
 
-/** HTML du bandeau défilant ('' si inactif). Le texte est répété pour remplir la largeur ; la 2e moitié est masquée aux lecteurs d'écran. */
+/** HTML du bandeau d'annonce ('' si inactif) : une seule ligne de texte, sans défilement. */
 function cs_banner_html(array $b): string
 {
     if (!cs_banner_active($b)) {
         return '';
     }
     $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
-    $items = str_repeat('<span class="promo-bar__item">' . $esc($b['text']) . '</span>', 4);
-    $track = '<span class="promo-bar__track"><span class="promo-bar__grp">' . $items . '</span>'
-        . '<span class="promo-bar__grp" aria-hidden="true">' . $items . '</span></span>';
+    $track = '<span class="promo-bar__item">' . $esc($b['text']) . '</span>';
     $link = (string) $b['link'];
     $inner = cs_banner_link_ok($link) ? '<a href="' . $esc($link) . '">' . $track . '</a>' : $track;
     return '<div class="promo-bar" role="region" aria-label="Annonce">' . $inner . '</div>' . "\n";
@@ -752,12 +750,12 @@ function cs_default_content(): array
                 'active' => true,
                 'available' => true,
                 'feat' => true,
-                'badge' => 'Le plus demandé',
+                'badge' => '',
                 'number' => 'OFFRE 01',
-                'tag' => 'Site vitrine',
+                'tag' => '',
                 'title' => 'Site vitrine',
-                'description' => "Un site propre et rapide pour présenter votre activité et donner confiance. Codé sur-mesure ou sur un outil que vous pourrez mettre à jour vous-même : on choisit ensemble ce qui vous convient le mieux.",
-                'inc' => "Design, intégration responsive, référencement de base et mise en ligne. Le périmètre exact est détaillé dans le devis.",
+                'description' => "Pour présenter votre activité, vos services et vos coordonnées. Je le code sur-mesure, ou je le monte sur un outil avec lequel vous pourrez le mettre à jour vous-même : on choisit ensemble.",
+                'inc' => "Design, intégration adaptée au mobile, référencement de base et mise en ligne. Le devis précise le nombre de pages et les contenus à intégrer.",
                 'price_label' => 'Fourchette',
                 'price' => '999 € – 1 899 €',
                 'price_unit' => '',
@@ -781,10 +779,10 @@ function cs_default_content(): array
                 'feat' => false,
                 'badge' => '',
                 'number' => 'OFFRE 02',
-                'tag' => 'Boutique en ligne',
+                'tag' => '',
                 'title' => 'Boutique en ligne',
-                'description' => "Une boutique claire et rapide, où vos clients trouvent et commandent sans se compliquer la vie. Sur une base e-commerce solide ou entièrement sur-mesure, selon vos besoins.",
-                'inc' => "Catalogue, paiement sécurisé et parcours d'achat, avec un back-office simple à gérer. Le détail est calé dans le devis.",
+                'description' => "Pour vendre vos produits en ligne. Je pars d'une solution e-commerce existante ou je développe la boutique entièrement sur-mesure, selon ce que vous vendez et la façon dont vous voulez la gérer.",
+                'inc' => "Catalogue, paiement sécurisé, parcours de commande et back-office pour gérer la boutique au quotidien. Le détail est fixé dans le devis.",
                 'price_label' => 'Fourchette',
                 'price' => '2 499 € – 4 499 €',
                 'price_unit' => '',
@@ -808,10 +806,10 @@ function cs_default_content(): array
                 'feat' => false,
                 'badge' => '',
                 'number' => 'OFFRE 03',
-                'tag' => 'Application · Full-stack',
+                'tag' => 'Full-stack',
                 'title' => 'Application web',
-                'description' => "Quand un simple site ne suffit plus : un outil construit autour de votre façon de travailler, pour vous faire gagner du temps au quotidien.",
-                'inc' => "Cadrage du besoin, design, développement et mise en ligne. Le périmètre précis est défini ensemble dans le devis.",
+                'description' => "Quand un site ne suffit plus et qu'il vous faut un outil métier, construit autour de votre façon de travailler.",
+                'inc' => "Cadrage du besoin, design, développement et mise en ligne.",
                 'price_label' => 'À partir de',
                 'price' => '3 999 €',
                 'price_unit' => '',
@@ -836,10 +834,10 @@ function cs_default_content(): array
                 'feat' => false,
                 'badge' => '',
                 'number' => 'OFFRE 04',
-                'tag' => 'Refonte',
+                'tag' => '',
                 'title' => 'Refonte de site',
-                'description' => "Votre site est vieillissant, lent ou pas adapté au mobile ? Je le repense entièrement : design moderne, rapide et pensé pour convertir.",
-                'inc' => "Nouveau design, responsive, performances et SEO revus. Reprise de vos contenus existants.",
+                'description' => "Pour un site existant devenu vieillissant, lent ou difficile à lire sur mobile. Je le reprends entièrement, en gardant vos contenus.",
+                'inc' => "Nouveau design adapté au mobile, performances et référencement revus, reprise de vos contenus existants.",
                 'price_label' => 'Fourchette',
                 'price' => '799 € – 1 899 €',
                 'price_unit' => '',
@@ -865,8 +863,8 @@ function cs_default_content(): array
                 'number' => 'OFFRE 05',
                 'tag' => 'Page unique',
                 'title' => 'Landing page',
-                'description' => "Une seule page, efficace, pour une offre, un événement ou une campagne. Rapide à mettre en ligne et pensée pour une action claire.",
-                'inc' => "Page sur-mesure, responsive, formulaire de contact. Idéale pour tester ou lancer vite.",
+                'description' => "Une seule page pour présenter une offre, un événement ou une campagne, et recueillir des demandes.",
+                'inc' => "Page sur-mesure adaptée au mobile, avec un formulaire de contact. Pratique pour tester une idée ou lancer une campagne rapidement.",
                 'price_label' => 'Fourchette',
                 'price' => '499 € – 799 €',
                 'price_unit' => '',
@@ -891,7 +889,7 @@ function cs_default_content(): array
                 'feat' => false,
                 'badge' => '',
                 'title' => 'Votre hébergement',
-                'description' => 'Vous payez directement votre hébergeur',
+                'description' => 'Pour garder votre propre hébergeur ou serveur',
                 'price' => 'Sans abonnement',
                 'price_unit' => '',
                 'features' => [
@@ -918,7 +916,7 @@ function cs_default_content(): array
                 'active' => true,
                 'available' => true,
                 'feat' => true,
-                'badge' => 'Le plus simple',
+                'badge' => '',
                 'title' => 'Essentiel · VPS-1',
                 'description' => 'Site vitrine · tout compris',
                 'price' => '45 €',
@@ -950,7 +948,7 @@ function cs_default_content(): array
                 'active' => true,
                 'available' => true,
                 'feat' => true,
-                'badge' => 'Mise en place',
+                'badge' => '',
                 'title' => 'Référencement local (SEO)',
                 'description' => 'Aider Google à comprendre votre activité et vos services',
                 'price' => '399 €',
@@ -961,7 +959,6 @@ function cs_default_content(): array
                     "Plan du site (sitemap) et robots.txt",
                     "Mise en place de Google Search Console",
                     "Mise en place de Google Analytics",
-                    "Mise en place unique, sans abonnement",
                 ],
                 'cta_label' => 'Choisir cette offre',
                 'cta_data' => [
@@ -989,7 +986,6 @@ function cs_default_content(): array
                     "Catégories et horaires",
                     "Photos de votre activité",
                     "Lien vers votre site",
-                    "Forfait unique, sans abonnement",
                 ],
                 'cta_label' => 'Choisir cette offre',
                 'cta_data' => [
@@ -1011,7 +1007,7 @@ function cs_default_content(): array
                 'feat' => true,
                 'badge' => 'Recommandé',
                 'title' => 'Suivi mensuel',
-                'description' => 'Un site à jour, sûr et toujours en ligne',
+                'description' => 'Pour ne plus vous occuper des mises à jour',
                 'price' => '39 €',
                 'price_unit' => ' / mois',
                 'features' => [
@@ -1040,7 +1036,7 @@ function cs_default_content(): array
                 'feat' => false,
                 'badge' => '',
                 'title' => "Pack d'heures",
-                'description' => 'Des modifs & évolutions quand vous voulez',
+                'description' => 'Pour faire modifier ou évoluer votre site au besoin',
                 'price' => '39 €',
                 'price_unit' => ' / heure',
                 'features' => [

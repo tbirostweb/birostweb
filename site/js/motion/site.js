@@ -31,7 +31,6 @@ Motion.run(function (m) {
 
   /* ---------- Bandeau bénéfices ---------- */
   m.batch('.bcell', { y: 16, stagger: .08, start: 'top 95%' });
-  m.roll('.bcell .n', { trigger: document.querySelector('.bene'), start: 'top 95%' });
 
   /* ---------- En-têtes de section (filet + titre + chapô) ---------- */
   m.$$('.sec-head').forEach(function (h) { m.sectionHead(h, { title: { stagger: .03 } }); });

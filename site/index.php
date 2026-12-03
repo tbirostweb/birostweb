@@ -51,7 +51,7 @@ function asset(string $path): string {
 <meta property="og:image" content="https://birostweb.fr/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Théo Birost, développeur web freelance — sites sur-mesure qui convertissent">
+<meta property="og:image:alt" content="Théo Birost, développeur web freelance">
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Développeur web freelance | Sites sur mesure — Birostweb">
@@ -157,8 +157,7 @@ img{max-width:100%;display:block}
 .bene__grid{display:grid;grid-template-columns:repeat(4,1fr)}
 .bcell{padding:clamp(22px,2.6vw,32px) clamp(18px,2vw,28px);border-left:1px solid var(--d-line)}
 .bcell:first-child{border-left:0;padding-left:0}
-.bcell .n{font-family:var(--fm);font-size:12px;color:var(--accent);letter-spacing:.1em}
-.bcell .t{font-family:var(--fd);font-weight:600;font-size:clamp(16px,1.6vw,19px);line-height:1.2;margin-top:10px}
+.bcell .t{font-family:var(--fd);font-weight:600;font-size:clamp(16px,1.6vw,19px);line-height:1.2}
 
 /* ================= REALISATIONS ================= */
 .projects{display:flex;flex-direction:column;gap:clamp(20px,3vw,32px)}
@@ -253,13 +252,6 @@ img{max-width:100%;display:block}
 .stack{display:flex;flex-wrap:wrap;gap:9px;margin-top:clamp(38px,5vw,56px)}
 .section--dark .tag{color:var(--d-dim);border-color:var(--d-line)}
 
-/* ================= TEMOIGNAGES ================= */
-.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.quote{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:clamp(24px,2.6vw,30px);display:flex;flex-direction:column}
-.quote__mark{font-family:var(--fd);font-weight:700;font-size:44px;line-height:.6;color:var(--accent)}
-.quote p{margin:16px 0 20px;font-size:15.5px;line-height:1.55}
-.quote__by{margin-top:auto;font-family:var(--fm);font-size:12px;color:var(--gray);letter-spacing:.02em}
-.quote__by b{display:block;color:var(--ink);font-weight:600;font-size:13px;margin-bottom:2px}
 
 /* ================= FAQ ================= */
 .faq{max-width:820px}
@@ -306,7 +298,7 @@ img{max-width:100%;display:block}
   .hero__card{max-width:380px}
   .project,.project:nth-child(even) .shot{grid-template-columns:1fr;order:0}
   .project .shot{order:0!important}
-  .offers,.quotes,.steps,.plans{grid-template-columns:1fr 1fr}
+  .offers,.steps,.plans{grid-template-columns:1fr 1fr}
   .custom{grid-template-columns:1fr;gap:22px}
   .custom .btn{width:100%;justify-content:center}
   .bene__grid{grid-template-columns:repeat(2,1fr)}
@@ -320,7 +312,7 @@ img{max-width:100%;display:block}
   .nav__links a:not(.btn){width:100%;padding:13px 0;border-bottom:1px solid var(--line)}
   .nav__links .btn{margin-top:14px;width:100%;justify-content:center}
   .nav__toggle{display:flex}
-  .offers,.quotes,.steps,.plans{grid-template-columns:1fr}
+  .offers,.steps,.plans{grid-template-columns:1fr}
   .mrow{grid-template-columns:84px 1fr;gap:12px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -512,10 +504,10 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
 <!-- ============ BENEFITS ============ -->
 <div class="bene">
   <div class="wrap bene__grid">
-    <div class="bcell"><span class="n">01</span><div class="t">Un seul interlocuteur, du début à la fin</div></div>
-    <div class="bcell"><span class="n">02</span><div class="t">Site vitrine : 2 à 4 semaines</div></div>
-    <div class="bcell"><span class="n">03</span><div class="t">Un site adapté à tous les écrans</div></div>
-    <div class="bcell"><span class="n">04</span><div class="t">Un devis clair avant de vous engager</div></div>
+    <div class="bcell"><div class="t">Un seul interlocuteur : moi</div></div>
+    <div class="bcell"><div class="t">Site vitrine en 2 à 4 semaines</div></div>
+    <div class="bcell"><div class="t">Lisible sur mobile comme sur ordinateur</div></div>
+    <div class="bcell"><div class="t">Un devis détaillé avant de vous engager</div></div>
   </div>
 </div>
 
@@ -524,8 +516,8 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">Réalisations</span>
-      <h2 class="h2 reveal">Des projets réels, en ligne pour de vrai.</h2>
-      <p class="lead reveal">Du site client livré en production aux applis que je construis moi-même : un aperçu concret de ce que je sais faire.</p>
+      <h2 class="h2 reveal">Deux sites clients et quelques projets perso.</h2>
+      <p class="lead reveal">Les deux premiers ont été réalisés en stage pour de vrais clients et sont en ligne. Les autres sont des projets personnels, que j’ai conçus et développés seul.</p>
     </div>
     <div class="projects">
 
@@ -539,7 +531,7 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
           <h3>Maison du Bonheur</h3>
           <span class="project__ctx">Site de réservation · Deux logements touristiques</span>
           <button type="button" class="fold-toggle" aria-expanded="false"><span>Voir le détail</span></button>
-          <p class="fold">Le site vitrine de deux appartements meublés à Troyes et Sainte-Savine. J'ai mis en avant les logements, les avis des voyageurs et l'accueil de l'hôtesse, avec un parcours clair qui mène jusqu'à la réservation. Un site rapide et soigné, pensé pour donner envie de poser ses valises.</p>
+          <p class="fold">Le site vitrine de deux appartements meublés à Troyes et Sainte-Savine. J'ai mis en avant les logements, les avis des voyageurs et l'accueil de l'hôtesse, avec un parcours clair qui mène jusqu'à la réservation.</p>
           <p class="project__role fold"><b>Mon rôle</b>Seul développeur, de la conception à la mise en ligne, pendant mon stage à la SCI Birost.</p>
           <div class="tags fold"><span class="tag">Vue 3</span><span class="tag">Vite</span><span class="tag">JavaScript</span><span class="tag">SEO</span></div>
           <div class="project__links">
@@ -579,7 +571,7 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
           <h3>Générique</h3>
           <span class="project__ctx">Index de cinéma · Recherche &amp; fiches détaillées</span>
           <button type="button" class="fold-toggle" aria-expanded="false"><span>Voir le détail</span></button>
-          <p class="fold">Une application pour explorer un index de films, d'interprètes et de réalisateurs : recherche instantanée, fiches détaillées et données à jour. Une base full-stack complète, du front jusqu'à la logique serveur.</p>
+          <p class="fold">Une application pour explorer un index de films, d'interprètes et de réalisateurs : recherche instantanée, fiches détaillées et données à jour.</p>
           <p class="project__role fold"><b>Mon rôle</b>Conception et développement complet, du front à l'API.</p>
           <div class="tags fold"><span class="tag">Vue 3</span><span class="tag">Vite</span><span class="tag">JavaScript</span><span class="tag">API</span></div>
           <div class="project__links">
@@ -599,8 +591,8 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
           <h3>Jeu du clicker</h3>
           <span class="project__ctx">Jeu de clic old-school · Système de progression</span>
           <button type="button" class="fold-toggle" aria-expanded="false"><span>Voir le détail</span></button>
-          <p class="fold">Un petit jeu de clic old-school : on accumule des points, on débloque des améliorations et on grimpe au classement. Front, back et déploiement Docker faits maison.</p>
-          <p class="project__role fold"><b>Mon rôle</b>Conception et développement complet, du front au back.</p>
+          <p class="fold">Un petit jeu de clic old-school : on accumule des points, on débloque des améliorations et on grimpe au classement.</p>
+          <p class="project__role fold"><b>Mon rôle</b>Conception, développement du front et du back, déploiement avec Docker.</p>
           <div class="tags fold"><span class="tag">HTML</span><span class="tag">Tailwind</span><span class="tag">PHP</span><span class="tag">Docker</span></div>
           <div class="project__links">
             <a class="plink" href="https://portfolio.theo-birost.fr/clicker/" target="_blank" rel="noopener">Voir le projet
@@ -637,7 +629,7 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
       <article class="mini">
         <span class="mini__k">Projet perso · Solo</span>
         <h3>Portfolio template</h3>
-        <p>Un template de portfolio en Tailwind et PHP, multilingue FR/EN, pensé pour être facile à reprendre et à adapter.</p>
+        <p>Un template de portfolio en Tailwind et PHP, multilingue FR/EN, facile à reprendre et à adapter.</p>
         <div class="tags"><span class="tag">Tailwind</span><span class="tag">PHP</span><span class="tag">JavaScript</span></div>
         <a class="plink" href="https://portfolio.theo-birost.fr" target="_blank" rel="noopener">Voir le projet <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
       </article>
@@ -650,8 +642,8 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">Parcours</span>
-      <h2 class="h2 reveal">Deux expériences, des besoins concrets.</h2>
-      <p class="lead reveal">Avant Birostweb, deux stages dans le cadre de mon BUT MMI m'ont permis de travailler sur des projets web et de communication.</p>
+      <h2 class="h2 reveal">Deux stages en entreprise.</h2>
+      <p class="lead reveal">Pendant mon BUT MMI, avant de lancer Birostweb, j'ai travaillé sur des projets web et de communication dans deux structures.</p>
     </div>
     <div class="mini-grid reveal">
       <article class="mini">
@@ -673,7 +665,7 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">Offres &amp; tarifs</span>
-      <h2 class="h2 reveal">Des offres claires, des prix indicatifs.</h2>
+      <h2 class="h2 reveal">Mes offres et leurs tarifs.</h2>
       <p class="lead reveal">Ces tarifs vous donnent un premier repère. Avant de vous engager, vous recevez un devis gratuit qui précise les pages, les fonctionnalités, le prix et le délai.</p>
     </div>
 
@@ -703,7 +695,7 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
       <div>
         <span class="custom__k">Projet sur-mesure</span>
         <h3>Un besoin qui ne rentre pas dans une case&nbsp;?</h3>
-        <p>Refonte, migration, coup de main pour une agence, outil métier un peu particulier, ou idée encore floue à cadrer… Écrivez-moi ce que vous avez en tête : je regarde ce qui est possible et vous recevez un devis clair sous 48h, sans engagement.</p>
+        <p>Une migration, un coup de main pour une agence, un outil métier un peu particulier ou une idée encore floue : décrivez-moi votre besoin, je regarde ce qui est faisable et je vous propose un devis.</p>
       </div>
       <a href="#contact" class="btn btn-accent btn-lg">Demander un devis gratuit
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -714,7 +706,7 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
       <!-- Onglet Hébergement -->
       <div class="tabs__panel" id="panel-heb">
       <div class="maint__head">
-        <h3>Où vit votre site&nbsp;?</h3>
+        <h3>Où héberger votre site&nbsp;?</h3>
         <p>Deux possibilités : vous gardez la main sur votre hébergement, ou je m'occupe de tout, serveur compris.</p>
       </div>
 <?= offers_billing_toggle_html($offersByTab['heb']) ?>
@@ -723,14 +715,14 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
 <?= offers_render_tab($offersByTab['heb'], 'heb') ?>
 
       </div>
-      <p class="maint__note"><span>L'offre <b>Essentiel</b> est <b>tout comprise</b> : hébergement, mises à jour, sécurité, sauvegardes et support, sans surcoût. Si vous préférez héberger vous-même, la maintenance reste en option (onglet Maintenance).</span></p>
+      <p class="maint__note"><span>Avec l'offre <b>Essentiel</b>, la maintenance est déjà incluse. Si vous gardez votre hébergeur, vous pouvez l'ajouter à part (onglet Maintenance).</span></p>
     </div>
 
       <!-- Onglet Référencement -->
       <div class="tabs__panel" id="panel-seo">
       <div class="maint__head">
-        <h3>Soyez trouvé sur Google.</h3>
-        <p>Je pose les bases du référencement de votre site et je vous accompagne sur votre fiche Google Business, à distance partout en France. Deux prestations ponctuelles, sans abonnement.</p>
+        <h3>Référencement sur Google</h3>
+        <p>Je pose les bases du référencement de votre site et je crée ou mets à jour votre fiche Google Business. Ce sont deux prestations ponctuelles, sans abonnement.</p>
       </div>
       <div class="plans">
 
@@ -743,14 +735,14 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
         </article>
 
       </div>
-      <p class="maint__note">Une mise en place ponctuelle, sans abonnement ni suivi mensuel inclus. Les résultats et les délais varient selon votre site et la concurrence.</p>
+      <p class="maint__note">Le suivi mensuel n'est pas inclus. Les résultats et les délais varient selon votre site et la concurrence.</p>
       </div>
 
       <!-- Onglet Maintenance -->
       <div class="tabs__panel" id="panel-maint">
       <div class="maint__head">
-        <h3>Maintenance mensuelle, sans y penser.</h3>
-        <p>Un site vit : il faut le garder à jour, sauvegardé et sécurisé. Prenez le niveau de suivi qui vous va, et changez ou arrêtez quand vous voulez.</p>
+        <h3>Maintenance après la mise en ligne</h3>
+        <p>Un site a besoin de mises à jour, de sauvegardes et d'un œil sur la sécurité. Vous pouvez me confier ce suivi chaque mois, ou prendre des heures quand vous avez des modifications à faire.</p>
       </div>
 <?= offers_billing_toggle_html($offersByTab['maint']) ?>
       <div class="plans">
@@ -769,33 +761,16 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">Approche</span>
-      <h2 class="h2 reveal">Simple, cadré, sans mauvaise surprise.</h2>
-      <p class="lead reveal">Du premier échange à la mise en ligne, vous savez toujours où on en est.</p>
+      <h2 class="h2 reveal">Comment se passe un projet.</h2>
+      <p class="lead reveal">Trois étapes, et vous validez chacune avant que je passe à la suivante.</p>
     </div>
     <div class="steps reveal">
-      <div class="step"><span class="n">01</span><h3>On échange</h3><p>On prend le temps de parler de votre projet, de vos objectifs et de votre budget. Vous recevez un devis clair sous 48h, sans engagement.</p></div>
-      <div class="step"><span class="n">02</span><h3>Design &amp; développement</h3><p>On valide les maquettes ensemble, puis je code proprement, sur-mesure. Rien n'avance sans votre feu vert.</p></div>
-      <div class="step"><span class="n">03</span><h3>Mise en ligne &amp; suivi</h3><p>Mise en ligne, tests, et un petit tour du propriétaire pour que vous soyez à l'aise. Ensuite, je reste là pour faire évoluer votre site.</p></div>
+      <div class="step"><span class="n">01</span><h3>On échange</h3><p>On parle de votre projet, de vos objectifs et de votre budget, en visio ou au téléphone. Je vous envoie ensuite un devis détaillé sous 48 h.</p></div>
+      <div class="step"><span class="n">02</span><h3>Design &amp; développement</h3><p>Je vous montre les maquettes et on les ajuste ensemble. Une fois qu'elles vous conviennent, je développe le site.</p></div>
+      <div class="step"><span class="n">03</span><h3>Mise en ligne &amp; suivi</h3><p>Je teste le site, je le mets en ligne et je vous montre comment il fonctionne. Ensuite, je reste joignable pour le faire évoluer.</p></div>
     </div>
     <div class="stack reveal">
       <span class="tag">Vue 3</span><span class="tag">Vite</span><span class="tag">JavaScript</span><span class="tag">Tailwind</span><span class="tag">Node.js</span><span class="tag">MySQL</span><span class="tag">PHP</span><span class="tag">WordPress</span><span class="tag">Docker</span><span class="tag">Figma</span>
-    </div>
-  </div>
-</section>
-
-<!-- ============ TEMOIGNAGES ============ -->
-<!-- Section masquée en attendant de vrais avis clients. Pour la réafficher : retirer style="display:none". -->
-<section class="section section--paper" style="display:none">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Ils me font confiance</span>
-      <h2 class="h2 reveal">Ce qu'en disent mes clients.</h2>
-    </div>
-    <!-- Remplace le texte de ces cartes par de vrais avis dès que tu en as (voir plan de com). -->
-    <div class="quotes reveal">
-      <div class="quote"><span class="quote__mark">“</span><p>Espace réservé à ton premier témoignage client — deux ou trois phrases sur le résultat et ta façon de travailler.</p><div class="quote__by"><b>Nom du client</b>Secteur d'activité</div></div>
-      <div class="quote"><span class="quote__mark">“</span><p>Un deuxième avis ici renforce la confiance : délais tenus, communication, impact sur l'activité.</p><div class="quote__by"><b>Nom du client</b>Secteur d'activité</div></div>
-      <div class="quote"><span class="quote__mark">“</span><p>Un troisième témoignage, idéalement d'un secteur différent, pour parler à un maximum de prospects.</p><div class="quote__by"><b>Nom du client</b>Secteur d'activité</div></div>
     </div>
   </div>
 </section>
@@ -804,14 +779,14 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
 <section class="section section--paper" id="faq" style="background:#DEDACD">
   <div class="wrap">
     <div class="sec-head">
-      <span class="eyebrow">Questions fréquentes</span>
-      <h2 class="h2 reveal">Vous vous demandez sûrement…</h2>
+      <span class="eyebrow">FAQ</span>
+      <h2 class="h2 reveal">Questions fréquentes</h2>
     </div>
     <div class="faq reveal">
-      <div class="faq__item"><button class="faq__q">Combien de temps pour créer mon site ?<span class="ic"></span></button><div class="faq__a"><p>Comptez 2 à 4 semaines pour un site vitrine, selon le nombre de pages et le contenu. Pour une application ou une boutique, le délai est cadré précisément dans le devis.</p></div></div>
-      <div class="faq__item"><button class="faq__q">Comment se déroule un projet à distance ?<span class="ic"></span></button><div class="faq__a"><p>Nous échangeons par visioconférence, téléphone et e-mail. Nous définissons votre besoin, puis vous validez les étapes du projet avant la mise en ligne. Que vous soyez près de Troyes ou ailleurs en France, vous gardez un seul interlocuteur.</p></div></div>
+      <div class="faq__item"><button class="faq__q">Combien de temps pour créer mon site ?<span class="ic"></span></button><div class="faq__a"><p>Comptez 2 à 4 semaines pour un site vitrine, selon le nombre de pages et le contenu. Pour une boutique ou une application, le délai est fixé dans le devis.</p></div></div>
+      <div class="faq__item"><button class="faq__q">Comment se déroule un projet à distance ?<span class="ic"></span></button><div class="faq__a"><p>On échange en visio, par téléphone et par e-mail. On définit d'abord votre besoin, puis vous validez chaque étape avant la mise en ligne. Que vous soyez près de Troyes ou ailleurs en France, c'est moi qui suis votre projet du début à la fin. Pour un premier contact, vous pouvez aussi réserver un appel de 15 min.</p></div></div>
       <div class="faq__item"><button class="faq__q">Que comprend le prix de mon site ?<span class="ic"></span></button><div class="faq__a"><p>Le devis précise les pages, les fonctionnalités, les contenus à intégrer et la mise en ligne. Le nom de domaine, l’hébergement et la maintenance y sont indiqués comme inclus ou chiffrés séparément, selon l’offre choisie. Vous connaissez le périmètre avant de vous engager.</p></div></div>
-      <div class="faq__item"><button class="faq__q">À qui appartient le site une fois livré ?<span class="ic"></span></button><div class="faq__a"><p>Après paiement, vous pouvez exploiter, faire évoluer et faire maintenir par le prestataire de votre choix le code original livré (licence d'utilisation non exclusive, détaillée dans les <a href="/cgv.html">CGV</a>). Vos contenus restent les vôtres, et le nom de domaine comme l'hébergement peuvent être ouverts à votre nom lorsque le devis le prévoit. Vous n'êtes jamais coincé chez un prestataire.</p></div></div>
+      <div class="faq__item"><button class="faq__q">À qui appartient le site une fois livré ?<span class="ic"></span></button><div class="faq__a"><p>Après paiement, vous pouvez exploiter, faire évoluer et faire maintenir par le prestataire de votre choix le code original livré (licence d'utilisation non exclusive, détaillée dans les <a href="/cgv.html">CGV</a>). Vos contenus restent les vôtres, et le nom de domaine comme l'hébergement peuvent être ouverts à votre nom lorsque le devis le prévoit.</p></div></div>
       <div class="faq__item"><button class="faq__q">Et après la mise en ligne ?<span class="ic"></span></button><div class="faq__a"><p>Vous pouvez gérer le site vous-même, ou souscrire à la maintenance (dès 39 €/mois) : mises à jour, sécurité, sauvegardes et évolutions. Je reste joignable dans tous les cas.</p></div></div>
     </div>
   </div>

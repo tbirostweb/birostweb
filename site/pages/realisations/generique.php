@@ -37,7 +37,7 @@ site_page_start($page);
       <p>Techniquement, j’ai utilisé Vue 3 et Vite. Pour un non-technicien : Vue 3 permet de faire réagir la page tout de suite quand on interagit avec elle, comme dans une application sur téléphone, et Vite rend le développement et le chargement rapides. L’API est la partie invisible qui répond aux demandes de l’écran. Ce n’est pas du WordPress : tout est écrit pour ce besoin précis.</p>
 
       <h2 style="margin-top:34px">Résultats</h2>
-      <p><?= todo('éléments vérifiables à fournir : volume de données, performance mesurée, usage réel… (ne rien inventer)') ?></p>
+      <p>Le projet est en ligne : vous pouvez l’essayer vous-même sur <a href="https://generique.theo-birost.fr" target="_blank" rel="noopener">generique.theo-birost.fr</a> et juger de la recherche et des fiches.</p>
 
       <h2 style="margin-top:34px">Ce que ça peut vous apporter</h2>
       <p>Ce projet n’est pas une commande, mais il montre ma façon d’aborder une application web : partir d’un usage précis, organiser les données, rendre la recherche rapide. Si votre activité repose sur un outil que vous n’arrivez pas à faire entrer dans un site classique (catalogue, suivi, base de fiches), c’est le principe de l’<a href="/#offres">application web sur mesure</a> : un outil construit autour de votre façon de travailler, avec un délai cadré dans le devis.</p>

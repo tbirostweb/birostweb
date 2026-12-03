@@ -20,11 +20,12 @@ site_page_start($page);
   <div class="wrap psec__grid">
     <div class="prose">
       <h2>Qui je suis</h2>
-      <p>Je suis développeur web full-stack, installé à Bréviandes (10450), dans l’agglomération de Troyes. J’exerce en micro-entreprise sous le nom <strong>Birostweb</strong> et je travaille avec des clients partout en France, à distance. Voir aussi <a href="/developpeur-web-troyes">développeur web à Troyes</a>. <?= todo('Toute information biographique à ajouter (ce qui vous a donné envie de faire du web, centres d’intérêt…) : rien n’est inventé ici') ?></p>
+      <p>Je suis développeur web full-stack, installé à Bréviandes (10450), dans l’agglomération de Troyes. J’exerce en micro-entreprise sous le nom <strong>Birostweb</strong> et je travaille avec des clients partout en France, à distance. Voir aussi <a href="/developpeur-web-troyes">développeur web à Troyes</a>.</p>
+      <p>Mon envie de faire du web vient du lycée : un premier projet en HTML et CSS, et le plaisir de voir une page prendre forme à partir de quelques lignes de code. J’en ai fait mes études, puis mon métier.</p>
 
       <h2 style="margin-top:34px">Mon parcours</h2>
       <ul>
-        <li><strong>BUT MMI</strong> (Métiers du Multimédia et de l’Internet). <?= todo('Établissement et année(s) du BUT MMI') ?></li>
+        <li><strong>BUT MMI</strong> (Métiers du Multimédia et de l’Internet), à l’IUT de Troyes, de 2023 à 2026.</li>
         <li><strong>Stage à l’AER BFC, Dijon</strong>, du 20 avril au 19 juin 2026 (9 semaines) : contribution à la refonte d’un site internet, avec un travail sur le <a href="/realisations/hydrogen-business-for-climate">Forum Hydrogen Business for Climate</a>.</li>
         <li><strong>Stage à la SCI Birost</strong>, du 22 juin au 15 août 2026 (8 semaines) : développement web et communication digitale. J’y ai créé le site de réservation de deux logements touristiques, <a href="/realisations/maison-du-bonheur">Maison du Bonheur</a>, géré leur communication digitale et participé à leur promotion publicitaire.</li>
       </ul>
@@ -49,7 +50,7 @@ site_page_start($page);
         <li>Mon profil <a href="https://www.linkedin.com/company/birostweb/" rel="noopener">LinkedIn</a> et mon compte <a href="https://www.instagram.com/birost.web/" rel="noopener">Instagram</a>.</li>
         <li>Des sites en ligne que vous pouvez ouvrir : <a href="/realisations">mes réalisations</a>.</li>
       </ul>
-      <p>Je n’affiche pas d’avis clients pour l’instant, faute d’en avoir à vous montrer. <?= todo('Avis clients vérifiables (nom, source) si vous en avez') ?></p>
+      <p>Je n’affiche pas d’avis clients pour l’instant, faute d’en avoir à vous montrer. Les sites présentés dans mes <a href="/realisations">réalisations</a> sont en ligne : vous pouvez les consulter vous-même.</p>
 
       <h2 style="margin-top:34px">Pourquoi travailler avec un indépendant ?</h2>
       <p>Vous parlez à la personne qui écrit le code. Les décisions vont vite, il n’y a pas de relais entre un commercial et un développeur, et vous savez toujours qui répond. En contrepartie, je suis seul : je cadre donc chaque projet dans un devis précis, avec un périmètre et un délai écrits. Le code livré vous appartient ensuite (voir les <a href="/cgv.html">CGV</a>).</p>

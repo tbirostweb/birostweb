@@ -43,7 +43,7 @@ site_page_start($page);
       </ol>
 
       <h2 style="margin-top:34px">Un exemple concret</h2>
-      <p>Pour <a href="/realisations/maison-du-bonheur">Maison du Bonheur</a>, deux logements touristiques à Troyes et Sainte-Savine, j’ai conçu un site qui met en avant les logements, les avis des voyageurs et l’accueil de l’hôtesse, avec un parcours qui mène jusqu’à la réservation. C’est exactement le rôle d’un site vitrine : présenter, rassurer, faire passer à l’action.</p>
+      <p>Pour <a href="/realisations/maison-du-bonheur">Maison du Bonheur</a>, deux logements touristiques à Troyes, j’ai conçu un site qui met en avant les logements, les avis des voyageurs et l’accueil de l’hôtesse, avec un parcours qui mène jusqu’à la réservation. C’est exactement le rôle d’un site vitrine : présenter, rassurer, faire passer à l’action.</p>
       <p>Vous êtes à Troyes ou dans le département ? Voir aussi <a href="/developpeur-web-troyes">développeur web à Troyes</a> et <a href="/creation-site-internet-aube">création de site dans l’Aube</a>. Pour tous les autres, le projet se fait entièrement à distance.</p>
     </div>
     <aside class="aside">

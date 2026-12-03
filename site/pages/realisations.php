@@ -24,10 +24,10 @@ site_page_start($page);
     </div>
     <div class="related" style="margin-top:24px">
       <a class="rcard" href="/realisations/maison-du-bonheur">
-        <img class="case-shot" src="<?= asset('/img/maisondubonheur.webp') ?>" alt="Page d’accueil du site Maison du Bonheur, deux appartements meublés à Troyes et Sainte-Savine" width="1400" height="875" decoding="async">
+        <img class="case-shot" src="<?= asset('/img/maisondubonheur.webp') ?>" alt="Page d’accueil du site Maison du Bonheur, deux appartements meublés à Troyes" width="1400" height="875" decoding="async">
         <span class="rcard__k">Projet client · Site vitrine</span>
         <span class="rcard__t">Maison du Bonheur</span>
-        <span class="rcard__d">Le site de deux logements touristiques à Troyes et Sainte-Savine, pensé pour mener jusqu’à la réservation. Voir l’<span class="inline-link">étude de cas Maison du Bonheur</span>.</span>
+        <span class="rcard__d">Le site de deux logements touristiques à Troyes, pensé pour mener jusqu’à la réservation. Voir l’<span class="inline-link">étude de cas Maison du Bonheur</span>.</span>
       </a>
       <a class="rcard" href="/realisations/hydrogen-business-for-climate">
         <img class="case-shot" src="<?= asset('/img/hydrogen_website.webp') ?>" alt="Site du forum Hydrogen Business for Climate, refonte bilingue français et anglais" width="1400" height="804" loading="lazy" decoding="async">
@@ -57,7 +57,7 @@ site_page_start($page);
       <h2>Ce que ces projets montrent</h2>
       <p>Les deux projets clients couvrent deux situations fréquentes. Maison du Bonheur est une création de site de zéro, pour une activité locale : c’est ce que je propose dans l’offre <a href="/creation-site-vitrine">site vitrine sur mesure</a>. Hydrogen Business for Climate est la reprise complète d’un site existant, sur un contenu dense et en deux langues : c’est le sujet de l’offre <a href="/refonte-site-web">refonte de site web</a>.</p>
       <p>Les deux projets personnels montrent ce que je sais construire quand il n’y a pas de cadre imposé : une application avec recherche et données, et un jeu complet avec serveur. Si vous avez un besoin plus spécifique, la logique est la même que pour l’<a href="/#offres">application web sur mesure</a>.</p>
-      <p>Aucun avis client n’est affiché ici : je préfère vous montrer des sites en ligne que vous pouvez vérifier. <?= todo('résultats vérifiables (trafic, réservations, retours du client…) à fournir pour les études de cas') ?></p>
+      <p>Aucun avis client n’est affiché ici : je préfère vous montrer des sites en ligne que vous pouvez vérifier.</p>
 
       <h2 style="margin-top:34px">Autres projets</h2>
       <p>Des expériences plus courtes, hébergées à part. Elles n’ont pas de page dédiée, mais elles sont en ligne et vous pouvez les essayer.</p>

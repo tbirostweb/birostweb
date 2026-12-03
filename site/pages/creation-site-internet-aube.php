@@ -24,7 +24,7 @@ site_page_start($page);
       <p>C’est ce que je construis : peu de pages, claires, avec les informations que vos clients cherchent vraiment (activité, zone d’intervention, horaires, moyen de vous joindre).</p>
 
       <h2 style="margin-top:34px">Un projet mené à distance, sans perdre de temps</h2>
-      <p>Pas besoin de venir à Troyes ni de bloquer une demi-journée. On échange par visio, par téléphone ou par e-mail, aux moments qui vous arrangent. Vous m’envoyez vos textes et vos photos (ou on voit ensemble ce qui manque), je vous montre les maquettes, vous validez. <?= todo('Préciser si vous vous déplacez dans le département pour un rendez-vous ou un shooting photo, et à quelles conditions') ?></p>
+      <p>Pas besoin de venir à Troyes ni de bloquer une demi-journée. On échange par visio, par téléphone ou par e-mail, aux moments qui vous arrangent. Vous m’envoyez vos textes et vos photos (ou on voit ensemble ce qui manque), je vous montre les maquettes, vous validez. Tout le projet se fait à distance : je ne me déplace pas et je ne reçois pas sur place.</p>
       <p>Mon interlocuteur unique, c’est moi : pas de relais entre un commercial, un graphiste et un développeur.</p>
 
       <h2 style="margin-top:34px">Être trouvé près de chez vous</h2>
@@ -47,7 +47,7 @@ site_page_start($page);
       <p>Vous gérez le site seul, ou vous choisissez un hébergement et une maintenance (suivi mensuel ou pack d’heures). Le code livré est à vous. Les formules sont détaillées dans la section <a href="/#offres">offres</a>.</p>
 
       <h2 style="margin-top:34px">Qui est derrière le site ?</h2>
-      <p>Je suis installé à Bréviandes, près de Troyes. Un de mes sites en ligne, <a href="/realisations/maison-du-bonheur">Maison du Bonheur</a>, concerne deux logements touristiques de l’Aube. Vous êtes dans l’agglomération troyenne ? Voyez plutôt la page <a href="/developpeur-web-troyes">développeur web à Troyes</a>. <?= todo('Autres réalisations ou clients dans l’Aube (hors Troyes), si vous souhaitez en citer') ?></p>
+      <p>Je suis installé à Bréviandes, près de Troyes. Un de mes sites en ligne, <a href="/realisations/maison-du-bonheur">Maison du Bonheur</a>, concerne deux logements touristiques de l’Aube. Vous êtes dans l’agglomération troyenne ? Voyez plutôt la page <a href="/developpeur-web-troyes">développeur web à Troyes</a>.</p>
     </div>
     <aside class="aside">
       <div class="facts" style="grid-template-columns:1fr">

@@ -8,7 +8,7 @@ site_page_start($page);
     <?= site_breadcrumb_html($page) ?>
     <span class="eyebrow" style="margin-top:22px">Étude de cas · Projet client</span>
     <h1>Maison du Bonheur : site de deux logements touristiques</h1>
-    <p class="lead">Un site vitrine pour deux appartements meublés à Troyes et Sainte-Savine. Objectif : présenter les logements, rassurer avec les avis des voyageurs et mener simplement jusqu’à la réservation.</p>
+    <p class="lead">Un site vitrine pour deux appartements meublés à Troyes. Objectif : présenter les logements, rassurer avec les avis des voyageurs et mener simplement jusqu’à la réservation.</p>
     <div class="phead__cta">
       <a href="https://maisondubonheurstesavine.fr/" class="btn btn-accent btn-lg" target="_blank" rel="noopener">Voir le site en ligne</a>
       <a href="/realisations" class="btn btn-ghost btn-lg">Toutes les réalisations</a>
@@ -19,21 +19,22 @@ site_page_start($page);
 <section class="psec">
   <div class="wrap psec__grid">
     <div class="prose">
-      <img class="case-shot" src="<?= asset('/img/maisondubonheur.webp') ?>" alt="Page d’accueil du site Maison du Bonheur, présentation de deux appartements meublés à Troyes et Sainte-Savine" width="1400" height="875" decoding="async">
+      <img class="case-shot" src="<?= asset('/img/maisondubonheur.webp') ?>" alt="Page d’accueil du site Maison du Bonheur, présentation de deux appartements meublés à Troyes" width="1400" height="875" decoding="async">
 
       <h2 style="margin-top:34px">Contexte</h2>
-      <p>La SCI Birost loue deux appartements meublés à des voyageurs, à Troyes et à Sainte-Savine. Ce projet a été réalisé pendant mon stage dans cette structure, en 2026. Le site devait devenir la vitrine de ces deux logements, sous le nom Maison du Bonheur.</p>
+      <p>La SCI Birost loue deux appartements meublés à des voyageurs, à Troyes. Ce projet a été réalisé pendant mon stage dans cette structure, en 2026. Le site devait devenir la vitrine de ces deux logements, sous le nom Maison du Bonheur.</p>
 
       <h2 style="margin-top:34px">Le besoin</h2>
       <p>Un voyageur choisit un logement en quelques minutes. Il veut voir les pièces, lire ce que d’autres ont pensé de son séjour, et comprendre comment réserver sans chercher. Sans site à soi, les logements dépendaient entièrement des plateformes où ils sont annoncés, avec peu de place pour raconter l’accueil et le soin apporté par l’hôtesse.</p>
 
       <h2 style="margin-top:34px">Ce que j’ai fait</h2>
-      <p>J’étais seul développeur, de la conception à la mise en ligne. J’ai construit un site qui met en avant les deux logements, les avis des voyageurs et l’accueil de l’hôtesse, avec un parcours clair jusqu’à la réservation. <?= todo('comment fonctionne exactement la réservation : lien vers une plateforme externe, formulaire, autre ?') ?></p>
+      <p>J’étais seul développeur, de la conception à la mise en ligne. J’ai construit un site qui met en avant les deux logements, les avis des voyageurs et l’accueil de l’hôtesse, avec un parcours clair jusqu’à la réservation.</p>
+      <p>Pour la réservation, j’ai réutilisé l’existant : la réservation redirige vers la plateforme de location où les logements étaient déjà publiés. C’était une demande de la cliente, pour garder les garanties de sécurité que la plateforme apporte au logement. Le site fait venir et convainc ; la plateforme gère la transaction.</p>
       <p>Côté technique, j’ai utilisé Vue 3 et Vite. Pour vous : ce sont des outils modernes qui produisent un site qui s’affiche vite, même sur un téléphone en 4G, ce qui compte quand un voyageur compare plusieurs logements. J’ai aussi soigné le référencement de base (titres, descriptions, structure des pages) pour que le site puisse être trouvé sur Google.</p>
       <p>Ce site est codé sur mesure, il ne repose pas sur WordPress. C’est un choix adapté à un site de quelques pages dont le contenu change peu.</p>
 
       <h2 style="margin-top:34px">Résultats</h2>
-      <p><?= todo('résultats vérifiables à fournir : réservations directes, trafic, retours de l’hôtesse… (ne rien inventer)') ?></p>
+      <p>Le site est en ligne : vous pouvez le consulter sur <a href="https://maisondubonheurstesavine.fr/" target="_blank" rel="noopener">maisondubonheurstesavine.fr</a>.</p>
 
       <h2 style="margin-top:34px">Ce que ça peut vous apporter</h2>
       <p>Si vous avez une activité locale (hébergement, commerce, artisanat, profession libérale), un site vitrine remplit le même rôle : présenter ce que vous faites, rassurer, et faciliter la prise de contact. Le détail de ce que je livre, le délai (2 à 4 semaines) et la façon de travailler sont sur la page <a href="/creation-site-vitrine">création de site vitrine</a>.</p>

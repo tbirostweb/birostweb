@@ -49,7 +49,7 @@ site_page_start($page);
 
       <h2 style="margin-top:34px">Un exemple concret</h2>
       <p>Pendant mon stage à l’AER Bourgogne-Franche-Comté, j’ai travaillé sur la refonte intégrale du <a href="/realisations/hydrogen-business-for-climate">Forum Hydrogen Business for Climate</a>, un forum B2B international de la filière hydrogène. J’étais le seul développeur sur le projet, de l’intégration au déploiement.</p>
-      <p>Le site est passé en version bilingue français et anglais, avec des blocs sur mesure pour les intervenants, les exposants et la presse. Le contenu est dense, donc les pages ont été optimisées pour charger vite. <?= todo('Résultats vérifiables de cette refonte (chiffres ou retours), sinon laisser sans') ?></p>
+      <p>Le site est passé en version bilingue français et anglais, avec des blocs sur mesure pour les intervenants, les exposants et la presse. Le contenu est dense, donc les pages ont été optimisées pour charger vite. Le résultat est le site actuel du forum, en ligne : vous pouvez le consulter vous-même.</p>
       <p>Pour un site plus modeste, voyez aussi la <a href="/creation-site-vitrine">création de site vitrine</a>. Basé près de Troyes, je travaille avec des clients partout en France : voir <a href="/creation-site-internet-aube">création de site dans l’Aube</a>.</p>
     </div>
     <aside class="aside">

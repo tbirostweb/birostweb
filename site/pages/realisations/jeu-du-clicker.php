@@ -37,7 +37,7 @@ site_page_start($page);
       <p>Pour un non-technicien : Docker met le jeu et tout ce dont il a besoin dans une « boîte » identique partout. Résultat, ce qui marche sur mon ordinateur marche aussi sur le serveur, et une mise à jour ne casse pas le reste. C’est le même principe que j’applique pour héberger un site sur un serveur dédié.</p>
 
       <h2 style="margin-top:34px">Résultats</h2>
-      <p><?= todo('éléments vérifiables à fournir : nombre de joueurs, usage réel… (ne rien inventer)') ?></p>
+      <p>Le jeu est en ligne : vous pouvez y jouer sur <a href="https://portfolio.theo-birost.fr/clicker/" target="_blank" rel="noopener">portfolio.theo-birost.fr/clicker</a>.</p>
 
       <h2 style="margin-top:34px">Ce que ça peut vous apporter</h2>
       <p>Ce projet n’est pas une commande client, et je ne le présente pas comme tel. Il prouve une chose : je sais prendre un projet web de bout en bout, sans intermédiaire, de l’interface jusqu’au serveur en ligne. Pour vous, cela veut dire un seul interlocuteur qui comprend tout ce qui se passe derrière votre site. Pour en savoir plus sur mon parcours et ma méthode, voir <a href="/a-propos">à propos</a>.</p>

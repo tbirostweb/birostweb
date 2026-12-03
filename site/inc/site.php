@@ -107,7 +107,7 @@ function site_pages(): array
             'type' => 'case', 'updated' => '2026-12-03', 'case_url' => 'https://maisondubonheurstesavine.fr/',
             'image' => '/img/maisondubonheur.webp',
             'title' => 'Maison du Bonheur : site de réservation — Birostweb',
-            'description' => 'Étude de cas : site vitrine et réservation pour deux logements touristiques à Troyes et Sainte-Savine, en Vue 3 et Vite, conçu de A à Z.',
+            'description' => 'Étude de cas : site vitrine et réservation pour deux logements touristiques à Troyes, en Vue 3 et Vite, conçu de A à Z.',
             'crumbs' => [$real, ['Maison du Bonheur', null]],
         ],
         '/realisations/hydrogen-business-for-climate' => [

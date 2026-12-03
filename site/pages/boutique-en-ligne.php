@@ -47,7 +47,7 @@ site_page_start($page);
       </ol>
 
       <h2 style="margin-top:34px">Un exemple concret</h2>
-      <p>Je n’ai pas encore de boutique en ligne à vous montrer dans mes <a href="/realisations">réalisations</a>, et je préfère le dire. Ce que je peux vous montrer, ce sont des projets qui reposent sur le même savoir-faire : un site rapide, un parcours clair jusqu’à l’action, comme pour <a href="/realisations/maison-du-bonheur">Maison du Bonheur</a>. <?= todo('Indiquer une boutique réalisée (nom, lien, rôle) si elle existe, sinon retirer cette mention') ?></p>
+      <p>Je n’ai pas encore de boutique en ligne à vous montrer dans mes <a href="/realisations">réalisations</a>, et je préfère le dire. Ce que je peux vous montrer, ce sont des projets qui reposent sur le même savoir-faire : un site rapide, un parcours clair jusqu’à l’action, comme pour <a href="/realisations/maison-du-bonheur">Maison du Bonheur</a>.</p>
       <p>Le projet se fait à distance, où que vous soyez en France. Si vous êtes dans l’Aube, voyez <a href="/developpeur-web-troyes">développeur web à Troyes</a>.</p>
     </div>
     <aside class="aside">

@@ -38,7 +38,7 @@ site_page_start($page);
       <p>Ici, WordPress était le bon choix : l’équipe de l’agence modifie elle-même ses contenus. Pour un site plus simple et plus figé, je propose aussi du code entièrement sur mesure.</p>
 
       <h2 style="margin-top:34px">Résultats</h2>
-      <p><?= todo('résultats vérifiables à fournir : fréquentation, inscriptions, temps de chargement mesuré, retour de l’AER BFC… (ne rien inventer)') ?></p>
+      <p>Le résultat, c’est le site actuel du forum, en ligne et consultable par tous : <a href="https://www.hydrogenbusinessforclimate.com" target="_blank" rel="noopener">hydrogenbusinessforclimate.com</a>. Vous pouvez y vérifier la version bilingue, les pages intervenants, exposants et presse, et la vitesse de chargement.</p>
 
       <h2 style="margin-top:34px">Ce que ça peut vous apporter</h2>
       <p>Votre site existe déjà, mais il est lent, difficile à mettre à jour ou mal adapté au mobile ? C’est exactement le travail d’une refonte : on garde vos contenus utiles, on repart sur une base saine. Les détails sont sur la page <a href="/refonte-site-web">refonte de site web</a>. Pour un premier échange sans engagement, passez par le <a href="/#contact">formulaire de contact</a>.</p>

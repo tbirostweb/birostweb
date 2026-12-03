@@ -520,7 +520,7 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
           <h3>Maison du Bonheur</h3>
           <span class="project__ctx">Site de réservation · Deux logements touristiques</span>
           <button type="button" class="fold-toggle" aria-expanded="false"><span>Voir le détail</span></button>
-          <p class="fold">Le site vitrine de deux appartements meublés à Troyes et Sainte-Savine. J'ai mis en avant les logements, les avis des voyageurs et l'accueil de l'hôtesse, avec un parcours clair qui mène jusqu'à la réservation. Un site rapide et soigné, pensé pour donner envie de poser ses valises.</p>
+          <p class="fold">Le site vitrine de deux appartements meublés à Troyes. J'ai mis en avant les logements, les avis des voyageurs et l'accueil de l'hôtesse, avec un parcours clair qui mène jusqu'à la réservation. Un site rapide et soigné, pensé pour donner envie de poser ses valises.</p>
           <p class="project__role fold"><b>Mon rôle</b>Seul développeur, de la conception à la mise en ligne, pendant mon stage à la SCI Birost.</p>
           <div class="tags fold"><span class="tag">Vue 3</span><span class="tag">Vite</span><span class="tag">JavaScript</span><span class="tag">SEO</span></div>
           <div class="project__links">

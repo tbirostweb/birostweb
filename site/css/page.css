@@ -135,7 +135,7 @@ img{max-width:100%;display:block}
 .case-shot img{width:100%;height:auto}
 .tags{display:flex;flex-wrap:wrap;gap:8px}
 .tag{font-family:var(--fm);font-size:11.5px;color:var(--gray);border:1px solid var(--line);border-radius:6px;padding:5px 10px;white-space:nowrap}
-.portrait-sm{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;max-width:360px}
+.portrait-sm{display:block;width:100%;max-width:280px;height:auto;aspect-ratio:4/5;object-fit:cover;border:1px solid var(--line);border-radius:var(--r)}
 
 /* Bandeau final */
 .cta-band{background:var(--d-bg);color:var(--d-text);padding:clamp(40px,5.5vw,72px) 0}

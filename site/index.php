@@ -20,6 +20,14 @@ try {
     $siteContent = cs_default_content();
 }
 $offersByTab = cs_offers_by_tab($siteContent);
+// Tarif mensuel en vigueur du suivi (promo comprise), repris dans la FAQ.
+$maintFrom = 'sur devis';
+foreach ($offersByTab['maint'] as $o) {
+    if ((int) ($o['cta_data']['data-mo'] ?? 0) > 0) {
+        $maintFrom = 'dès ' . (cs_promo_active($o) && offers_start_price($o) > 0 ? offers_start_price($o) : (int) $o['cta_data']['data-mo']) . ' €/mois';
+        break;
+    }
+}
 
 // Cache-busting : ajoute ?v=<empreinte du contenu> aux fichiers statiques.
 // Le .htaccess met ces URL versionnées en cache 1 an : dès qu'un fichier
@@ -35,7 +43,7 @@ function asset(string $path): string {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Développeur web freelance | Sites sur mesure — Birostweb</title>
-<meta name="description" content="Création et refonte de sites web pour indépendants et petites entreprises, partout en France. Développeur freelance, devis gratuit sous 48h.">
+<meta name="description" content="Création et refonte de sites web pour indépendants et petites entreprises, partout en France. Développeur freelance, devis gratuit, réponse sous 48 h.">
 <link rel="canonical" href="https://birostweb.fr/">
 <meta name="robots" content="index, follow">
 <meta name="author" content="Théo Birost">
@@ -43,7 +51,7 @@ function asset(string $path): string {
 <meta name="color-scheme" content="light">
 <!-- Open Graph -->
 <meta property="og:title" content="Développeur web freelance | Sites sur mesure — Birostweb">
-<meta property="og:description" content="Création et refonte de sites web pour indépendants et petites entreprises, partout en France. Développeur freelance, devis gratuit sous 48h.">
+<meta property="og:description" content="Création et refonte de sites web pour indépendants et petites entreprises, partout en France. Développeur freelance, devis gratuit, réponse sous 48 h.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:url" content="https://birostweb.fr/">
@@ -55,7 +63,7 @@ function asset(string $path): string {
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Développeur web freelance | Sites sur mesure — Birostweb">
-<meta name="twitter:description" content="Création et refonte de sites web pour indépendants et petites entreprises, partout en France. Développeur freelance, devis gratuit sous 48h.">
+<meta name="twitter:description" content="Création et refonte de sites web pour indépendants et petites entreprises, partout en France. Développeur freelance, devis gratuit, réponse sous 48 h.">
 <meta name="twitter:image" content="https://birostweb.fr/og-image.png">
 <!-- Favicon Birostweb (logo BW) -->
 <link rel="icon" type="image/png" sizes="640x640" href="<?= asset('/favicon.png') ?>">
@@ -65,8 +73,10 @@ function asset(string $path): string {
 <link rel="preload" href="/fonts/ibmplexsanscondensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= asset('/fonts/fonts.css') ?>">
 <link rel="manifest" href="<?= asset('/site.webmanifest') ?>">
+<!-- Widget anti-robot du formulaire (sans lui, send_mail.php refuse chaque envoi) -->
+<script async type="module" src="<?= asset('/js/altcha.js') ?>"></script>
 <script type="application/ld+json"><?= json_encode(array_merge(json_decode(<<<'LDJSON'
-{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://birostweb.fr/#business","name":"Birostweb — Théo Birost","description":"Développeur web full-stack indépendant : sites vitrines, boutiques et applications sur-mesure, du design au déploiement.","url":"https://birostweb.fr/","email":"contact@theo-birost.fr","telephone":"+33659753908","address":{"@type":"PostalAddress","addressLocality":"Bréviandes","postalCode":"10450","addressRegion":"Grand Est","addressCountry":"FR"},"areaServed":["France","Troyes","Aube"],"logo":"https://birostweb.fr/favicon.png","image":"https://birostweb.fr/og-image.png","founder":{"@type":"Person","name":"Théo Birost"},"sameAs":["https://www.instagram.com/birost.web/","https://github.com/tbirostweb","https://www.linkedin.com/company/birostweb/"],"priceRange":"€€"}
+{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://birostweb.fr/#business","name":"Birostweb — Théo Birost","description":"Développeur web full-stack indépendant : sites vitrines, boutiques et applications sur mesure, du design au déploiement.","url":"https://birostweb.fr/","email":"contact@theo-birost.fr","telephone":"+33659753908","address":{"@type":"PostalAddress","addressLocality":"Bréviandes","postalCode":"10450","addressRegion":"Grand Est","addressCountry":"FR"},"areaServed":["France","Troyes","Aube"],"logo":"https://birostweb.fr/favicon.png","image":"https://birostweb.fr/og-image.png","founder":{"@type":"Person","name":"Théo Birost"},"sameAs":["https://www.instagram.com/birost.web/","https://github.com/tbirostweb","https://www.linkedin.com/company/birostweb/"],"priceRange":"€€"}
 LDJSON
 , true), ($ldOffers = offers_jsonld($siteContent)) ? ['makesOffer' => $ldOffers] : []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://birostweb.fr/#website","url":"https://birostweb.fr/","name":"Birostweb — Théo Birost","inLanguage":"fr-FR","publisher":{"@id":"https://birostweb.fr/#business"}},{"@type":"WebPage","@id":"https://birostweb.fr/#webpage","url":"https://birostweb.fr/","name":"Développeur web freelance | Sites sur mesure — Birostweb","inLanguage":"fr-FR","isPartOf":{"@id":"https://birostweb.fr/#website"},"about":{"@id":"https://birostweb.fr/#business"}}]}</script>
@@ -154,7 +164,7 @@ img{max-width:100%;display:block}
 
 /* ================= BENEFITS BAR ================= */
 .bene{background:var(--ink);color:var(--d-text)}
-.bene__grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.bene__grid{display:grid;grid-template-columns:repeat(3,1fr)}
 .bcell{padding:clamp(22px,2.6vw,32px) clamp(18px,2vw,28px);border-left:1px solid var(--d-line)}
 .bcell:first-child{border-left:0;padding-left:0}
 .bcell .t{font-family:var(--fd);font-weight:600;font-size:clamp(16px,1.6vw,19px);line-height:1.2}
@@ -187,8 +197,7 @@ img{max-width:100%;display:block}
 .offer{position:relative;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:clamp(28px,3vw,38px)}
 .offer--feat{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .offer__badge{position:absolute;top:-12px;left:clamp(28px,3vw,38px);font-family:var(--fm);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;background:var(--accent);color:#fff;padding:5px 12px;border-radius:6px}
-.offer__top{display:flex;justify-content:space-between;align-items:center;gap:.75rem;margin-bottom:14px}
-.offer__n{font-family:var(--fm);font-size:12px;letter-spacing:.14em;color:var(--gray)}
+.offer__kind{display:block;margin-top:6px;font-family:var(--fm);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gray)}
 .offer h3{font-family:var(--fd);font-weight:700;font-size:clamp(22px,2.3vw,27px);line-height:1.04}
 .offer__promise{font-weight:500;font-size:15.5px;line-height:1.45;margin:10px 0 18px;padding-bottom:18px;border-bottom:1px solid var(--line-2)}
 .offer__inc{font-size:14.5px;line-height:1.55;color:var(--gray)}
@@ -301,9 +310,6 @@ img{max-width:100%;display:block}
   .offers,.steps,.plans{grid-template-columns:1fr 1fr}
   .custom{grid-template-columns:1fr;gap:22px}
   .custom .btn{width:100%;justify-content:center}
-  .bene__grid{grid-template-columns:repeat(2,1fr)}
-  .bcell:nth-child(2n+1){border-left:0;padding-left:0}
-  .bcell:nth-child(n+3){border-top:1px solid var(--d-line)}
   .steps{gap:24px}
 }
 @media (max-width:640px){
@@ -377,6 +383,9 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
 .bill-toggle{display:inline-flex;gap:4px;padding:4px;margin-bottom:clamp(20px,3vw,28px);border:1.5px solid var(--line);border-radius:10px;background:var(--surface)}
 .bill-toggle label{display:inline-flex;align-items:center;padding:9px 18px;border-radius:7px;font-family:var(--fm);font-size:13.5px;letter-spacing:.02em;color:var(--gray);cursor:pointer;transition:.15s;white-space:nowrap}
 #bill-m:checked~.tabs__panel label[for="bill-m"],#bill-y:checked~.tabs__panel label[for="bill-y"]{background:var(--ink);color:#fff}
+#tab-crea:focus-visible~.tabs__nav label[for="tab-crea"],#tab-heb:focus-visible~.tabs__nav label[for="tab-heb"],#tab-seo:focus-visible~.tabs__nav label[for="tab-seo"],#tab-maint:focus-visible~.tabs__nav label[for="tab-maint"]{outline:2px solid var(--ink);outline-offset:3px}
+.maint__included{max-width:660px;margin:0 0 clamp(20px,3vw,28px);padding:12px 16px;border-left:3px solid var(--accent);background:var(--surface);font-size:15px;line-height:1.5}
+.maint__included:focus{outline:2px solid var(--accent);outline-offset:2px}
 #bill-m:focus-visible~.tabs__panel label[for="bill-m"],#bill-y:focus-visible~.tabs__panel label[for="bill-y"]{outline:2px solid var(--accent);outline-offset:2px}
 .bill{font-style:normal}
 #bill-m:checked~.tabs__panel .bill--y,#bill-y:checked~.tabs__panel .bill--m{display:none}
@@ -405,8 +414,10 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
   .portrait img{object-position:center 20%}
   .portrait__badge{left:10px;right:10px;bottom:10px;padding:8px 12px;font-size:12px;gap:2px 12px;flex-wrap:wrap}
   .hero__note{display:none}
-  .bcell{padding:16px 14px}
-  .bcell .t{font-size:14px}
+  .bene__grid{grid-template-columns:1fr}
+  .bcell{padding:13px 0;border-left:0}
+  .bcell+.bcell{border-top:1px solid var(--d-line)}
+  .bcell .t{font-size:15px}
   .js-fold .project .shot__img{aspect-ratio:16/8}
   .js-fold .project:not(.is-open) .fold{display:none}
   .js-fold .project .fold-toggle{display:flex;width:fit-content;margin-top:10px;margin-bottom:10px}
@@ -425,7 +436,7 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
   .js-fold .fold-toggle::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
   .js-fold .is-open .fold-toggle::after{transform:rotate(-135deg) translateY(-2px)}
   .js-fold .offer:not(.is-open) .fold,.js-fold .plan:not(.is-open) .fold,
-  .js-fold .offer:not(.is-open) .offer__price .note,.js-fold .offer:not(.is-open) .offer__price .indic{display:none}
+  .js-fold .offer:not(.is-open) .offer__price .indic{display:none}
   .js-fold .offer,.js-fold .plan{padding:22px 22px 20px}
   .js-fold .offer__price{padding-top:12px}
   .js-fold .offer:not(.is-open) .offer__top{margin-bottom:8px}
@@ -436,7 +447,10 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
 .estimate__t{font-family:var(--fm);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
 .estimate__row{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;color:var(--d-dim);padding:3px 0}
 .estimate__row b{color:var(--d-text);font-weight:600;text-align:right}
-.estimate__total{margin-top:10px;padding-top:10px;border-top:1px solid var(--d-line);font-family:var(--fd);font-weight:700;font-size:18px;color:var(--d-text)}
+.estimate__total{margin-top:10px;padding-top:10px;border-top:1px solid var(--d-line);display:flex;flex-direction:column;gap:4px}
+.estimate__sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13.5px;color:var(--d-dim)}
+.estimate__sum b{font-family:var(--fd);font-weight:700;font-size:17px;color:var(--d-text);text-align:right}
+.estimate:focus{outline:2px solid var(--accent);outline-offset:3px}
 .estimate__note{font-family:var(--fm);font-size:11px;color:var(--d-dim);margin-top:8px;line-height:1.5}
 </style>
 <link rel="stylesheet" href="<?= asset('/css/studio.css') ?>">
@@ -478,9 +492,9 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
 <section class="hero">
   <div class="wrap hero__grid">
     <div>
-      <span class="chip"><b></b>Disponible · Devis sous 48h</span>
-      <h1>Création de sites web sur mesure, <span class="accent">partout en France</span>.</h1>
-      <p class="hero__sub">Je suis Théo Birost, développeur web freelance basé près de Troyes. J’accompagne les indépendants et les petites entreprises partout en France, à distance. Création, refonte ou boutique en ligne : vous échangez directement avec moi, du premier appel à la mise en ligne.</p>
+      <span class="chip"><b></b>Disponible · Réponse sous 48 h</span>
+      <h1>Création et refonte de <span class="accent">sites web</span></h1>
+      <p class="hero__sub">Je suis Théo Birost, développeur web freelance près de Troyes. Je crée des sites et des boutiques en ligne pour les indépendants et les petites entreprises. Du premier appel à la mise en ligne, vous échangez directement avec moi. Je travaille à distance partout en France.</p>
       <div class="hero__cta">
         <a href="#contact" class="btn btn-accent btn-lg">Demander un devis gratuit
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -504,7 +518,6 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
 <!-- ============ BENEFITS ============ -->
 <div class="bene">
   <div class="wrap bene__grid">
-    <div class="bcell"><div class="t">Un seul interlocuteur : moi</div></div>
     <div class="bcell"><div class="t">Site vitrine en 2 à 4 semaines</div></div>
     <div class="bcell"><div class="t">Lisible sur mobile comme sur ordinateur</div></div>
     <div class="bcell"><div class="t">Un devis détaillé avant de vous engager</div></div>
@@ -516,8 +529,8 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">Réalisations</span>
-      <h2 class="h2 reveal">Deux sites clients et quelques projets perso.</h2>
-      <p class="lead reveal">Les deux premiers ont été réalisés pendant mes stages et sont en ligne. Les autres sont des projets personnels, que j’ai conçus et développés seul.</p>
+      <h2 class="h2 reveal">Deux sites clients et mes projets personnels</h2>
+      <p class="lead reveal">J’ai réalisé les deux premiers sites pendant mes stages. Vous pouvez les consulter en ligne. Les autres sont des projets que j’ai développés de mon côté.</p>
     </div>
     <div class="projects">
 
@@ -531,7 +544,7 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
           <h3>Maison du Bonheur</h3>
           <span class="project__ctx">Site de réservation · Deux logements touristiques</span>
           <button type="button" class="fold-toggle" aria-expanded="false"><span>Voir le détail</span></button>
-          <p class="fold">Le site vitrine de deux appartements meublés à Troyes et Sainte-Savine. J'ai mis en avant les logements, les avis des voyageurs et l'accueil de l'hôtesse, avec un parcours clair qui mène jusqu'à la réservation.</p>
+          <p class="fold">Le site de deux appartements meublés à Troyes et Sainte-Savine. Il présente les logements, les avis des voyageurs et l'accueil de l'hôtesse, et mène le visiteur jusqu'à la réservation.</p>
           <p class="project__role fold"><b>Mon rôle</b>Seul développeur, de la conception à la mise en ligne, pendant mon stage à la SCI Birost.</p>
           <div class="tags fold"><span class="tag">Vue 3</span><span class="tag">Vite</span><span class="tag">JavaScript</span><span class="tag">SEO</span></div>
           <div class="project__links">
@@ -551,7 +564,7 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
           <h3>Forum Hydrogen Business for Climate</h3>
           <span class="project__ctx">Réalisé pour AER BFC · Événement B2B international</span>
           <button type="button" class="fold-toggle" aria-expanded="false"><span>Voir le détail</span></button>
-          <p class="fold">Refonte intégrale du site d'un forum international de la filière hydrogène : bascule bilingue FR/EN, blocs sur-mesure (intervenants, exposants, presse) et pages optimisées pour charger vite malgré un contenu dense.</p>
+          <p class="fold">Refonte intégrale du site d'un forum international de la filière hydrogène : bascule bilingue FR/EN, blocs sur mesure (intervenants, exposants, presse) et pages optimisées pour charger vite malgré un contenu dense.</p>
           <p class="project__role fold"><b>Mon rôle</b>Seul développeur sur le projet, de l'intégration au déploiement, pendant mon stage chez AER BFC.</p>
           <div class="tags fold"><span class="tag">WordPress</span><span class="tag">ACF</span><span class="tag">CPT UI</span><span class="tag">TranslatePress</span><span class="tag">PHP</span><span class="tag">SEO</span></div>
           <div class="project__links">
@@ -642,7 +655,7 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">Parcours</span>
-      <h2 class="h2 reveal">Deux stages en entreprise.</h2>
+      <h2 class="h2 reveal">Deux stages en entreprise</h2>
       <p class="lead reveal">Pendant mon BUT MMI, avant de lancer Birostweb, j'ai travaillé sur des projets web et de communication dans deux structures.</p>
     </div>
     <div class="mini-grid reveal">
@@ -665,8 +678,8 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">Offres &amp; tarifs</span>
-      <h2 class="h2 reveal">Mes offres et leurs tarifs.</h2>
-      <p class="lead reveal">Ces tarifs vous donnent un premier repère. Avant de vous engager, vous recevez un devis gratuit qui précise les pages, les fonctionnalités, le prix et le délai.</p>
+      <h2 class="h2 reveal">Mes offres et leurs tarifs</h2>
+      <p class="lead reveal">Les prix affichés vous donnent un premier repère. Le devis précise les pages, les fonctionnalités et le délai.</p>
     </div>
 
     <div class="tabs">
@@ -690,14 +703,14 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
 
     </div>
 
-    <!-- Offre sur-mesure / sur demande -->
+    <!-- Projet sur mesure / sur demande : renseigne « Projet sur mesure » dans le formulaire (remplace une offre choisie avant) -->
     <div class="custom reveal">
       <div>
-        <span class="custom__k">Projet sur-mesure</span>
+        <span class="custom__k">Projet sur mesure</span>
         <h3>Un besoin qui ne rentre pas dans une case&nbsp;?</h3>
-        <p>Une migration, un coup de main pour une agence, un outil métier un peu particulier ou une idée encore floue : décrivez-moi votre besoin, je regarde ce qui est faisable et je vous propose un devis.</p>
+        <p>Vous avez une migration à faire, un outil à créer ou besoin d’un coup de main sur un projet web&nbsp;? Décrivez-moi ce que vous avez en tête. Je vous dirai ce qui est faisable et ce que je peux prendre en charge.</p>
       </div>
-      <a href="#contact" class="btn btn-accent btn-lg">Demander un devis gratuit
+      <a href="#contact" class="btn btn-accent btn-lg" data-step="offre" data-form="<?= OFFERS_CUSTOM_QUOTE_VALUE ?>" data-label="<?= OFFERS_CUSTOM_QUOTE_LABEL ?>" data-oneoff="0">Demander un devis sur mesure
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
     </div>
@@ -745,6 +758,7 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
         <p>Un site a besoin de mises à jour, de sauvegardes et d'un œil sur la sécurité. Vous pouvez me confier ce suivi chaque mois, ou prendre des heures quand vous avez des modifications à faire.</p>
       </div>
 <?= offers_billing_toggle_html($offersByTab['maint']) ?>
+      <p class="maint__included" id="maint-included" tabindex="-1" hidden>Vous avez choisi un hébergement qui comprend déjà le suivi mensuel : il n'est pas facturé en plus. Vous pouvez ajouter un pack d'heures pour des modifications.</p>
       <div class="plans">
 
 <?= offers_render_tab($offersByTab['maint'], 'maint') ?>
@@ -761,13 +775,12 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">Approche</span>
-      <h2 class="h2 reveal">Comment se passe un projet.</h2>
-      <p class="lead reveal">Trois étapes, et vous validez chacune avant que je passe à la suivante.</p>
+      <h2 class="h2 reveal">Comment se passe un projet</h2>
     </div>
     <div class="steps reveal">
-      <div class="step"><span class="n">01</span><h3>On échange</h3><p>On parle de votre projet, de vos objectifs et de votre budget, en visio ou au téléphone. Je vous envoie ensuite un devis détaillé sous 48 h.</p></div>
-      <div class="step"><span class="n">02</span><h3>Design &amp; développement</h3><p>Je vous montre les maquettes et on les ajuste ensemble. Une fois qu'elles vous conviennent, je développe le site.</p></div>
-      <div class="step"><span class="n">03</span><h3>Mise en ligne &amp; suivi</h3><p>Je teste le site, je le mets en ligne et je vous montre comment il fonctionne. Ensuite, je reste joignable pour le faire évoluer.</p></div>
+      <div class="step"><span class="n">01</span><h3>On échange</h3><p>On parle de votre activité, de ce que vous attendez du site et de votre budget. Je vous envoie ensuite un devis qui précise le travail prévu.</p></div>
+      <div class="step"><span class="n">02</span><h3>Maquettes et développement</h3><p>Je vous montre les maquettes. On les ajuste ensemble, puis je développe le site une fois qu’elles vous conviennent.</p></div>
+      <div class="step"><span class="n">03</span><h3>Mise en ligne</h3><p>Je teste le site, je le mets en ligne et je vous montre comment il fonctionne. Vous pouvez ensuite me contacter si vous souhaitez le faire évoluer.</p></div>
     </div>
     <div class="stack reveal">
       <span class="tag">Vue 3</span><span class="tag">Vite</span><span class="tag">JavaScript</span><span class="tag">Tailwind</span><span class="tag">Node.js</span><span class="tag">MySQL</span><span class="tag">PHP</span><span class="tag">WordPress</span><span class="tag">Docker</span><span class="tag">Figma</span>
@@ -783,10 +796,10 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
     </div>
     <div class="faq reveal">
       <div class="faq__item"><button class="faq__q">Combien de temps pour créer mon site ?<span class="ic"></span></button><div class="faq__a"><p>Comptez 2 à 4 semaines pour un site vitrine, selon le nombre de pages et le contenu. Pour une boutique ou une application, le délai est fixé dans le devis.</p></div></div>
-      <div class="faq__item"><button class="faq__q">Comment se déroule un projet à distance ?<span class="ic"></span></button><div class="faq__a"><p>On échange en visio, par téléphone et par e-mail. On définit d'abord votre besoin, puis vous validez chaque étape avant la mise en ligne. Que vous soyez près de Troyes ou ailleurs en France, c'est moi qui suis votre projet du début à la fin. Pour un premier contact, vous pouvez aussi réserver un appel de 15 min.</p></div></div>
+      <div class="faq__item"><button class="faq__q">Comment se déroule un projet à distance ?<span class="ic"></span></button><div class="faq__a"><p>On échange en visio, par téléphone ou par e-mail. Vous travaillez directement avec moi, que vous soyez près de Troyes ou ailleurs. Pour un premier contact, vous pouvez aussi réserver un appel de 15 min.</p></div></div>
       <div class="faq__item"><button class="faq__q">Que comprend le prix de mon site ?<span class="ic"></span></button><div class="faq__a"><p>Le devis précise les pages, les fonctionnalités, les contenus à intégrer et la mise en ligne. Le nom de domaine, l’hébergement et la maintenance y sont indiqués comme inclus ou chiffrés séparément, selon l’offre choisie. Vous connaissez le périmètre avant de vous engager.</p></div></div>
       <div class="faq__item"><button class="faq__q">À qui appartient le site une fois livré ?<span class="ic"></span></button><div class="faq__a"><p>Après paiement, vous pouvez exploiter, faire évoluer et faire maintenir par le prestataire de votre choix le code original livré (licence d'utilisation non exclusive, détaillée dans les <a href="/cgv.html">CGV</a>). Vos contenus restent les vôtres, et le nom de domaine comme l'hébergement peuvent être ouverts à votre nom lorsque le devis le prévoit.</p></div></div>
-      <div class="faq__item"><button class="faq__q">Et après la mise en ligne ?<span class="ic"></span></button><div class="faq__a"><p>Vous pouvez gérer le site vous-même, ou souscrire à la maintenance (dès 39 €/mois) : mises à jour, sécurité, sauvegardes et évolutions. Je reste joignable dans tous les cas.</p></div></div>
+      <div class="faq__item"><button class="faq__q">Et après la mise en ligne ?<span class="ic"></span></button><div class="faq__a"><p>Vous pouvez gérer le site vous-même, ou souscrire au suivi mensuel (<?= $maintFrom ?>) : mises à jour, sécurité, sauvegardes et petites corrections. Pour faire évoluer le site, il existe des packs d'heures. Je reste joignable dans tous les cas.</p></div></div>
     </div>
   </div>
 </section>
@@ -797,8 +810,8 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
     <div class="cta__grid">
       <div>
         <span class="eyebrow" style="margin-bottom:16px">Contact</span>
-        <h2 class="h2">Parlons de votre projet.</h2>
-        <p class="lead">Présentez votre activité et ce que vous attendez de votre site. Si vous avez déjà un site ou une date en tête, indiquez-les aussi. Je vous réponds sous 48h pour préciser le projet, sans engagement.</p>
+        <h2 class="h2">Parlons de votre projet</h2>
+        <p class="lead">Dites-moi ce que vous souhaitez faire avec votre site. Si vous avez déjà un site ou une date en tête, indiquez-les dans votre message. Je vous réponds sous 48 h (jours ouvrés).</p>
         <a href="https://cal.com/birostweb" target="_blank" rel="noopener" class="btn btn-ghost" style="margin:4px 0 4px">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v3M16 2v3M3.5 9h17M5 5h14a1.5 1.5 0 011.5 1.5v13A1.5 1.5 0 0119 21H5a1.5 1.5 0 01-1.5-1.5v-13A1.5 1.5 0 015 5z"/></svg>
           Ou réservez un appel de 15 min
@@ -811,13 +824,16 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
         </div>
       </div>
       <form class="form" id="cform" method="post" action="send_mail.php">
-        <div class="estimate" id="estimate" hidden>
+        <div class="estimate" id="estimate" tabindex="-1" hidden>
           <div class="estimate__t">Votre sélection</div>
           <div class="estimate__row"><span>Projet</span><b id="est-offre">—</b></div>
-          <div class="estimate__row"><span>Hébergement</span><b id="est-heb">—</b></div>
           <div class="estimate__row"><span>Référencement</span><b id="est-seo">—</b></div>
+          <div class="estimate__row"><span>Hébergement</span><b id="est-heb">—</b></div>
           <div class="estimate__row"><span>Maintenance</span><b id="est-maint">—</b></div>
-          <div class="estimate__total"><span id="est-oneoff">—</span> <span id="est-mo"></span></div>
+          <div class="estimate__total">
+            <div class="estimate__sum"><span>Paiement unique</span><b id="est-oneoff">—</b></div>
+            <div class="estimate__sum"><span>Abonnement</span><b id="est-sub">—</b></div>
+          </div>
           <div class="estimate__note">Estimation indicative : le prix exact dépend du périmètre et vous est confirmé dans le devis.</div>
         </div>
         <div class="field"><label for="cn">Nom</label><input id="cn" name="name" type="text" autocomplete="name" required maxlength="100"></div>
@@ -836,23 +852,22 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
           <select id="cmaint" name="maintenance">
 <?= offers_plan_options_html($siteContent, 'maint', true) ?>          </select>
         </div>
-        <div class="field" id="pack-detail" style="display:none">
-          <label for="cpack">Nombre d'heures</label>
-          <select id="cpack" name="pack">
-            <option value="5">Pack 5 h — 175 € (35 €/h)</option>
-            <option value="10">Pack 10 h — 320 € (32 €/h)</option>
-            <option value="autre">Autre — je précise</option>
-          </select>
-          <div id="pack-custom" style="display:none;margin-top:10px">
-            <input id="chours" name="hours" type="number" min="1" max="500" inputmode="numeric" aria-label="Nombre d'heures souhaité" placeholder="Nombre d'heures (ex. 7)">
-            <div id="chours-price" style="font-family:var(--fm);font-size:12.5px;color:var(--d-dim);margin-top:8px"></div>
-          </div>
-        </div>
         <div class="field"><label for="cheb">Hébergement</label>
           <select id="cheb" name="hebergement">
 <?= offers_plan_options_html($siteContent, 'heb') ?>          </select>
         </div>
         </div><!-- /form-details -->
+        <!-- Pack d'heures : visible et actif seulement si « Pack d'heures » est choisi (sinon rien n'est envoyé). -->
+        <div class="field" id="pack-detail" hidden>
+          <label for="cpack">Pack d'heures</label>
+          <select id="cpack" name="pack" disabled data-base="<?= (int) (offers_pack_info($siteContent)['base'] ?? 0) ?>">
+<?= offers_pack_options_html($siteContent) ?>          </select>
+          <div id="pack-custom" hidden style="margin-top:10px">
+            <label for="chours">Nombre d'heures souhaité</label>
+            <input id="chours" name="hours" type="number" min="1" max="500" inputmode="numeric" disabled placeholder="Ex. 7">
+            <div id="chours-price" style="font-family:var(--fm);font-size:12.5px;color:var(--d-dim);margin-top:8px"></div>
+          </div>
+        </div>
         <div class="field"><label for="cm">Votre projet</label><textarea id="cm" name="message" required minlength="10" maxlength="5000" placeholder="Votre activité, le site souhaité, votre site actuel si vous en avez un, et votre délai idéal…"></textarea></div>
         <input type="hidden" name="ts" value="<?= htmlspecialchars((string) $contactFormTs, ENT_QUOTES) ?>">
         <input type="hidden" name="token" value="<?= htmlspecialchars($contactFormToken, ENT_QUOTES) ?>">
@@ -900,84 +915,120 @@ document.querySelectorAll('.faq__q').forEach(function(q){
  var it=q.parentElement,a=q.nextElementSibling,open=it.classList.toggle('open');
  q.setAttribute('aria-expanded',String(open));
  a.style.maxHeight=open?a.scrollHeight+'px':0;});});
-// Formulaire -> envoi via send_mail.php (back-end PHP + SMTP)
+// Formulaire -> envoi via send_mail.php (back-end PHP + SMTP).
+// Succès : formulaire ET sélection du configurateur remis à zéro. Échec : saisie et choix conservés.
 (function(){var f=document.getElementById('cform');if(!f)return;
  var s=document.getElementById('cstatus'),b=f.querySelector('button[type=submit]');
  f.addEventListener('submit',function(e){e.preventDefault();b.disabled=true;
   fetch('send_mail.php',{method:'POST',body:new FormData(f)})
    .then(function(r){return r.text().then(function(t){return{ok:r.ok,t:t};});})
-   .then(function(res){s.className='form__status '+(res.ok?'ok':'err');s.textContent=res.t;if(res.ok)f.reset();})
+   .then(function(res){s.className='form__status '+(res.ok?'ok':'err');s.textContent=res.t;if(res.ok){f.reset();document.dispatchEvent(new CustomEvent('devis:reset'));}})
    .catch(function(){s.className='form__status err';s.textContent='Une erreur est survenue. Merci de réessayer.';})
    .finally(function(){b.disabled=false;});
  });})();
-// Maintenance : détail "pack d'heures" + aperçu du prix (tarifs dégressifs)
+// Configurateur d'offre : une sélection par catégorie (projet, référencement, hébergement, maintenance).
+// Le récapitulatif et les champs du formulaire sont recalculés à partir de cet état à chaque changement
+// (choix d'une offre, période Mensuel/Annuel, pack). Les prix viennent des data-* des cartes (tarif en
+// vigueur, promo comprise) ; les champs envoyés sont des identifiants, le serveur recalcule ses libellés.
 (function(){
- var maint=document.getElementById('cmaint'),detail=document.getElementById('pack-detail'),
-     pack=document.getElementById('cpack'),custom=document.getElementById('pack-custom'),
-     hours=document.getElementById('chours'),price=document.getElementById('chours-price');
- if(!maint||!detail)return;
- function rate(h){return h<5?39:(h<=9?35:32);}
- function syncDetail(){detail.style.display=(maint.value==="Pack d'heures")?'block':'none';}
- function updatePrice(){
-  if(pack.value!=='autre'){price.textContent='';return;}
-  var h=parseInt(hours.value,10);
-  if(!h||h<1){price.textContent="Indiquez un nombre d'heures.";return;}
-  var r=rate(h);price.textContent='≈ '+(h*r)+' € ('+r+' €/h)';
- }
- function syncCustom(){custom.style.display=(pack.value==='autre')?'block':'none';updatePrice();}
- maint.addEventListener('change',syncDetail);
- pack.addEventListener('change',syncCustom);
- hours.addEventListener('input',updatePrice);
- syncDetail();syncCustom();
- document.querySelectorAll('[data-maint]').forEach(function(btn){
-  btn.addEventListener('click',function(){
-   var isHeures=btn.getAttribute('data-maint')==='heures';
-   maint.value=btn.getAttribute('data-form')||'';
-   syncDetail();
-   if(isHeures){setTimeout(function(){pack.focus();},450);}
-  });
- });
-})();
-// Configurateur d'offre : parcours guidé (onglet -> onglet) + estimation + pré-remplissage du formulaire
-(function(){
- var box=document.getElementById('estimate'); if(!box) return;
- var el={offre:document.getElementById('est-offre'),heb:document.getElementById('est-heb'),seo:document.getElementById('est-seo'),maint:document.getElementById('est-maint'),oneoff:document.getElementById('est-oneoff'),mo:document.getElementById('est-mo')};
- var state={};
- function setSelect(id,val){var s=document.getElementById(id); if(!s||val==null) return; var ok=false; for(var i=0;i<s.options.length;i++){if(s.options[i].value===val){ok=true;break;}} if(!ok){s.add(new Option(val,val));} s.value=val;}
- var later=document.getElementById('seo-later');
- function pick(d){var y=document.getElementById('bill-y');if(y&&y.checked&&d.yr){return {label:d.labelYr,mo:0,yr:parseInt(d.yr,10),form:d.formYr};}return {label:d.label,mo:parseInt(d.mo||'0',10),yr:0,form:d.form};}
- function refresh(){
-  box.hidden=false;
+ var $=function(id){return document.getElementById(id);};
+ var box=$('estimate'); if(!box) return;
+ var billY=$('bill-y'),pack=$('cpack'),packBox=$('pack-detail'),packCustom=$('pack-custom'),hours=$('chours'),
+     hoursPrice=$('chours-price'),later=$('seo-later'),incNote=$('maint-included'),state={};
+ function eur(n){return n.toLocaleString('fr-FR')+' €';}
+ function setSelect(id,val){var sel=$(id);if(!sel)return;val=val||'';var ok=false;
+  for(var i=0;i<sel.options.length;i++){if(sel.options[i].value===val){ok=true;break;}}
+  if(!ok&&val){sel.add(new Option(val,val));} sel.value=val;}
+ // Abonnement (hébergement / suivi) selon la période affichée.
+ function sub(d){if(!d)return null;
+  if(billY&&billY.checked&&d.yr){return {label:d.labelYr||d.label,price:parseInt(d.yr,10),unit:'an',form:d.formYr};}
+  var mo=parseInt(d.mo||'0',10);return {label:d.label,price:mo,unit:mo>0?'mois':'',form:d.form};}
+ function included(){return !!(state.heb&&state.heb.included);}
+ function isPack(){return !!(state.maint&&state.maint.kind==='heures');}
+ function packRate(h){var r=parseInt(pack.getAttribute('data-base')||'0',10);
+  for(var i=0;i<pack.options.length;i++){var ph=parseInt(pack.options[i].value,10);if(ph&&h>=ph)r=parseInt(pack.options[i].getAttribute('data-rate'),10);}
+  return r;}
+ function packChoice(){if(!pack.value)return null;
+  if(pack.value==='autre'){var h=parseInt(hours.value,10);if(!h||h<1)return {label:"Nombre d'heures à préciser",price:null};
+   var r=packRate(h);return {label:h+' h à '+r+' €/h',price:h*r,approx:true};}
+  var o=pack.options[pack.selectedIndex];return {label:o.text.split(' — ')[0],price:parseInt(o.getAttribute('data-price'),10)};}
+ function render(){
+  box.hidden=!(state.offre||state.heb||state.seo||state.maint);
   if(later)later.hidden=!(state.offre||state.heb);
-  el.offre.textContent=state.offre?state.offre.label:'—';
-  el.heb.textContent=state.heb?state.heb.label:'—';
-  el.seo.textContent=state.seo?state.seo.label:'—';
-  el.maint.textContent=state.maint?state.maint.label:'—';
-  var oneoff=(state.offre?state.offre.oneoff:0)+(state.seo?state.seo.oneoff:0);
-  el.oneoff.textContent=(oneoff>0)?('À partir de '+oneoff.toLocaleString('fr-FR')+' €'):'Projet sur devis';
-  var mo=(state.heb?state.heb.mo:0)+(state.maint?state.maint.mo:0);
-  var yr=(state.heb?state.heb.yr||0:0)+(state.maint?state.maint.yr||0:0),t=[];
-  if(mo>0)t.push(mo+' €/mois'); if(yr>0)t.push(yr+' €/an');
-  el.mo.textContent=t.length?('+ '+t.join(' + ')):'';
+  if(incNote)incNote.hidden=!included();
+  document.querySelectorAll('#panel-maint [data-maint="suivi"]').forEach(function(a){
+   if(included()){a.setAttribute('aria-disabled','true');a.classList.add('is-disabled');}
+   else{a.removeAttribute('aria-disabled');a.classList.remove('is-disabled');}});
+  var once=0,from=false,approx=false,quote=false,mo=0,yr=0,o=state.offre;
+  // Projet : le prix de départ d'une fourchette reste un « à partir de ».
+  $('est-offre').textContent=!o?'—':(o.oneoff>0?o.label+' — à partir de '+eur(o.oneoff):o.label+' — sur devis');
+  if(o){if(o.oneoff>0){once+=o.oneoff;from=true;}else{quote=true;}}
+  $('est-seo').textContent=state.seo?state.seo.label+' — '+eur(state.seo.oneoff):'—';
+  if(state.seo)once+=state.seo.oneoff;
+  var h=sub(state.heb);
+  $('est-heb').textContent=h?h.label+(h.price>0?' — '+eur(h.price)+'/'+h.unit:''):'—';
+  if(h&&h.unit==='mois')mo+=h.price; if(h&&h.unit==='an')yr+=h.price;
+  var m='—';
+  if(state.maint&&state.maint.kind==='suivi'){var ms=sub(state.maint.d);m=ms.label+' — '+eur(ms.price)+'/'+ms.unit;
+   if(ms.unit==='mois')mo+=ms.price;else yr+=ms.price;}
+  else if(isPack()){var p=packChoice();
+   m=p?p.label+(p.price!=null?' — '+(p.approx?'≈ ':'')+eur(p.price):''):"Pack d'heures — pack à choisir";
+   if(p&&p.price!=null){once+=p.price;if(p.approx)approx=true;}
+   if(included())m+=' · suivi mensuel inclus dans l’hébergement';}
+  else if(included())m='Suivi mensuel inclus dans l’hébergement';
+  $('est-maint').textContent=m;
+  var parts=[];if(once>0)parts.push((from?'à partir de ':(approx?'environ ':''))+eur(once));if(quote)parts.push('projet sur devis');
+  var t=parts.join(' + ');$('est-oneoff').textContent=t?t.charAt(0).toUpperCase()+t.slice(1):'—';
+  var st=[];if(mo>0)st.push(eur(mo)+'/mois');if(yr>0)st.push(eur(yr)+'/an');
+  $('est-sub').textContent=st.length?st.join(' + '):'—';
+  // Champs du formulaire : uniquement ce qui est sélectionné.
+  setSelect('coffer',o?o.form:'');
+  setSelect('cseo',state.seo?state.seo.form:'');
+  setSelect('cheb',h?h.form:'');
+  setSelect('cmaint',!state.maint?'':(isPack()?state.maint.d.form:sub(state.maint.d).form));
+  packBox.hidden=!isPack();pack.disabled=!isPack();
+  if(!isPack()){pack.value='';hours.value='';}
+  var custom=isPack()&&pack.value==='autre';packCustom.hidden=!custom;hours.disabled=!custom;
+  if(!custom){hours.value='';hoursPrice.textContent='';}
+  else{var pc=packChoice();hoursPrice.textContent=pc.price!=null?'≈ '+eur(pc.price)+' ('+packRate(parseInt(hours.value,10))+' €/h)':"Indiquez un nombre d'heures.";}
  }
- var skip=document.getElementById('seo-skip');
- if(skip)skip.addEventListener('click',function(e){e.preventDefault();state.seo=null;setSelect('cseo','');refresh();var c=document.getElementById('contact');if(c)c.scrollIntoView({behavior:'smooth'});});
- function toTab(id){var r=document.getElementById(id); if(r){r.checked=true; var n=document.querySelector('.tabs__nav'),h=document.querySelector('.nav'); if(n)window.scrollTo({top:n.getBoundingClientRect().top+window.pageYOffset-((h?h.getBoundingClientRect().height:80)+24),behavior:'instant'});}}
+ function focusEl(el){if(el)el.focus({preventScroll:true});}
+ // Changement d'onglet : le bouton cliqué disparaît avec son panneau, le focus passe sur l'onglet affiché.
+ function toTab(id){var r=$(id);if(!r)return;r.checked=true;var n=document.querySelector('.tabs__nav'),hd=document.querySelector('.nav');
+  if(n)window.scrollTo({top:n.getBoundingClientRect().top+window.pageYOffset-((hd?hd.getBoundingClientRect().height:80)+24),behavior:'instant'});
+  focusEl(r);}
+ // Le formulaire peut être encore masqué par son animation d'apparition : on réessaie le focus pendant le défilement.
+ function toContact(target){var c=$('contact');if(c)c.scrollIntoView({behavior:'smooth'});
+  var el=target||(box.hidden?$('cn'):box),n=0;
+  (function tryFocus(){focusEl(el);if(document.activeElement!==el&&n++<30)setTimeout(tryFocus,60);})();}
  document.querySelectorAll('[data-step]').forEach(function(btn){
   btn.addEventListener('click',function(e){
-   e.preventDefault();
-   var d=btn.dataset;
-   if(d.step==='offre'){state.offre={label:d.label,oneoff:parseInt(d.oneoff||'0',10)};setSelect('coffer',d.form);}
-   else if(d.step==='heb'){state.heb=pick(d);setSelect('cheb',state.heb.form);
-    if(d.included){state.maint={label:"Incluse dans l'offre",mo:0};setSelect('cmaint','');}
-    else if(state.maint&&state.maint.label.indexOf('Incluse')===0){state.maint=null;}}
-   else if(d.step==='seo'){state.seo={label:d.label,oneoff:parseInt(d.oneoff||'0',10)};setSelect('cseo',d.form);}
-   else if(d.step==='maint'){state.maint=pick(d);setSelect('cmaint',state.maint.form);}
-   refresh();
-   var nx=d.next; if(d.step==='seo'&&state.maint&&state.maint.label.indexOf('Incluse')===0){nx='';}
-   if(nx){toTab(nx);} else {var c=document.getElementById('contact'); if(c)c.scrollIntoView({behavior:'smooth'});}
+   e.preventDefault();var d=btn.dataset,next=d.next||'';
+   if(d.step==='offre'){state.offre={label:d.label,oneoff:parseInt(d.oneoff||'0',10),form:d.form};}
+   else if(d.step==='heb'){state.heb=d;if(d.included&&state.maint&&state.maint.kind==='suivi')state.maint=null;}
+   else if(d.step==='seo'){state.seo={label:d.label,oneoff:parseInt(d.oneoff||'0',10),form:d.form};}
+   else if(d.step==='maint'){
+    if(d.maint==='suivi'){if(included()){render();focusEl(incNote);return;}state.maint={kind:'suivi',d:d};}
+    else{state.maint={kind:'heures',d:d};}}
+   render();
+   if(d.step==='maint'&&d.maint==='heures'){toContact(pack);return;}
+   if(d.step==='seo'&&included())next='';
+   if(next)toTab(next);else toContact();
   });
  });
+ var skip=$('seo-skip');
+ if(skip)skip.addEventListener('click',function(e){e.preventDefault();state.seo=null;render();toContact();});
+ document.querySelectorAll('input[name=billing]').forEach(function(r){r.addEventListener('change',render);});
+ pack.addEventListener('change',render);
+ hours.addEventListener('input',render);
+ document.addEventListener('devis:reset',function(){state={};render();});
+ // La bascule Mensuel / Annuel n'est affichée que dans Hébergement et Maintenance : ailleurs, ses radios sortent de l'ordre de tabulation.
+ function syncBillFocus(){var on=($('tab-heb')||{}).checked||($('tab-maint')||{}).checked;
+  document.querySelectorAll('input[name=billing]').forEach(function(r){r.tabIndex=on?0:-1;});}
+ document.querySelectorAll('input[name=offtab]').forEach(function(r){r.addEventListener('change',syncBillFocus);});
+ var _toTab=toTab;toTab=function(id){_toTab(id);syncBillFocus();};
+ syncBillFocus();
+ render();
 })();
 // Reveal
 (function(){if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;

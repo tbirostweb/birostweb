@@ -17,9 +17,43 @@ function oe(string $s): string
     return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 }
 
-/** Valeur du select de contact pour « Devis sur-mesure » (hors catalogue). */
+/** Valeur du select de contact pour le projet sur mesure (hors catalogue). La valeur technique reste « sur-mesure ». */
 const OFFERS_CUSTOM_QUOTE_VALUE = 'sur-mesure';
-const OFFERS_CUSTOM_QUOTE_LABEL = 'Devis sur-mesure';
+const OFFERS_CUSTOM_QUOTE_LABEL = 'Projet sur mesure';
+
+/** Nombres d'un prix (« 2 499 € – 4 499 € » => [2499, 4499]). */
+function offers_nums(string $s): array
+{
+    $s = str_replace(["\xC2\xA0", "\xE2\x80\xAF", ' '], '', $s);
+    preg_match_all('/\d+(?:[.,]\d+)?/', $s, $m);
+    return array_map(static fn($n) => (float) str_replace(',', '.', $n), $m[0]);
+}
+
+/**
+ * Étiquette de promo affichée. Un pourcentage n'est gardé que s'il correspond, arrondi, à la baisse
+ * réelle de CHAQUE borne du prix (fourchette ou prix unique). Sinon il est retiré : « Black Friday -20 % »
+ * sur 2 499–4 499 € → 1 999–3 799 € (−20 % / −15,6 %) devient « Black Friday », les prix barrés suffisent.
+ */
+function offers_promo_tag(string $label, array $was, array $now): string
+{
+    $label = trim($label);
+    if (!preg_match('/[-−–]?\s*(\d+(?:[.,]\d+)?)\s*%/u', $label, $m)) {
+        return $label;
+    }
+    $pct = (float) str_replace(',', '.', $m[1]);
+    $ok = $was !== [] && count($was) === count($now);
+    foreach ($was as $i => $w) {
+        if (!$ok || $w <= 0 || abs(round(100 * (1 - $now[$i] / $w)) - $pct) > 0.5) {
+            $ok = false;
+            break;
+        }
+    }
+    if ($ok) {
+        return $label;
+    }
+    $clean = trim((string) preg_replace('/\s*[-−–:]?\s*\d+(?:[.,]\d+)?\s*%\s*/u', ' ', $label));
+    return $clean !== '' ? $clean : 'Promo';
+}
 
 /** Prix de départ (1er nombre du prix, ex. « 999 € – 1 899 € » => 999), 0 si aucun. Le prix promo prime s'il est actif. */
 function offers_start_price(array $offer): int
@@ -33,6 +67,9 @@ function offers_start_price(array $offer): int
     }
     return 0;
 }
+
+/** Suffixe de la valeur de formulaire d'une formule annuelle (« maint-suivi:annuel »). */
+const OFFERS_ANNUAL_SUFFIX = ':annuel';
 
 /** Nombre de mois payés pour une année d'abonnement (2 mois offerts). */
 const OFFERS_ANNUAL_MONTHS_PAID = 10;
@@ -66,7 +103,11 @@ function offers_annual_info(array $o): ?array
         if ($yrPrice > 0) {
             $year = $yrPrice;
         }
-        $labelYr = trim((string) ($o['promo']['label_yr'] ?? '')) ?: trim((string) ($o['promo']['label'] ?? ''));
+        $labelYr = offers_promo_tag(
+            trim((string) ($o['promo']['label_yr'] ?? '')) ?: trim((string) ($o['promo']['label'] ?? '')),
+            [(float) ($regular * OFFERS_ANNUAL_MONTHS_PAID)],
+            [(float) $year]
+        );
     }
     $title = trim((string) ($o['title'] ?? ''));
     return [
@@ -82,7 +123,8 @@ function offers_annual_info(array $o): ?array
         'extra' => ($promo && $regular * OFFERS_ANNUAL_MONTHS_PAID > $year) ? $fmt($regular * OFFERS_ANNUAL_MONTHS_PAID - $year) . $nb . '€' : '',
         'saved' => $fmt($regular * (12 - OFFERS_ANNUAL_MONTHS_PAID)) . $nb . '€',
         'label' => $title . ' (annuel)',
-        'form'  => $title . ' · formule annuelle (' . $year . ' €/an)',
+        // Ancien identifiant annuel (accepté pour les pages encore ouvertes) ; le formulaire envoie « <id>:annuel ».
+        'form'  => $title . ' · formule annuelle',
     ];
 }
 
@@ -128,13 +170,19 @@ function offers_cta_attrs(array $offer): string
         if (($offer['tab'] ?? '') === 'heb') {
             $attrs['data-next'] = 'tab-seo';
         }
-        if ((int) ($attrs['data-mo'] ?? 0) > 0 && cs_promo_active($offer) && offers_start_price($offer) > 0) {
-            $attrs['data-mo'] = (string) offers_start_price($offer);
+        if ((int) ($attrs['data-mo'] ?? 0) > 0) {
+            if (cs_promo_active($offer) && offers_start_price($offer) > 0) {
+                $attrs['data-mo'] = (string) offers_start_price($offer);
+            }
+            // Le prix est ajouté par le récapitulatif selon la période : le libellé stocké (ex. « Suivi mensuel (39 €/mois) ») ne sert plus.
+            $attrs['data-label'] = (string) ($offer['title'] ?? '');
         }
+        // Valeur envoyée au serveur : l'id de l'offre (sans prix). Le serveur en déduit le tarif en vigueur.
+        $attrs['data-form'] = (string) ($offer['id'] ?? '');
         if (($yr = offers_annual_info($offer)) !== null) {
             $attrs['data-yr']       = (string) $yr['year'];
             $attrs['data-label-yr'] = $yr['label'];
-            $attrs['data-form-yr']  = $yr['form'];
+            $attrs['data-form-yr']  = (string) ($offer['id'] ?? '') . OFFERS_ANNUAL_SUFFIX;
         }
     }
     $out = '';
@@ -168,20 +216,17 @@ function offers_contact_options_html(array $content, string $indent = '         
 /** Valeur « plus tard » du select Maintenance du formulaire de contact. */
 const OFFERS_MAINT_LATER_VALUE = "On verra plus tard / besoin d'infos";
 
-/** Valeurs de formulaire (data-form) des offres actives et disponibles d'un onglet Hébergement / Maintenance. */
+/** Valeurs de formulaire (id de l'offre, et « id:annuel ») des offres actives et disponibles d'un onglet Hébergement / Maintenance. */
 function offers_plan_choices(array $content, string $tab): array
 {
     $vals = [];
     foreach (cs_offers_by_tab($content)[$tab] ?? [] as $o) {
-        if (!offers_is_available($o)) {
+        if (!offers_is_available($o) || (string) ($o['id'] ?? '') === '') {
             continue;
         }
-        $v = trim((string) (($o['cta_data']['data-form'] ?? '') ?: ($o['title'] ?? '')));
-        if ($v !== '') {
-            $vals[] = $v;
-        }
-        if (($yr = offers_annual_info($o)) !== null) {
-            $vals[] = $yr['form'];
+        $vals[] = (string) $o['id'];
+        if (offers_annual_info($o) !== null) {
+            $vals[] = $o['id'] . OFFERS_ANNUAL_SUFFIX;
         }
     }
     return array_values(array_unique($vals));
@@ -192,11 +237,110 @@ function offers_plan_options_html(array $content, string $tab, bool $withLater =
 {
     $h = $indent . '<option value="">— À définir —</option>' . "\n";
     foreach (offers_plan_choices($content, $tab) as $v) {
-        $h .= $indent . '<option value="' . oe($v) . '">' . oe($v) . '</option>' . "\n";
+        $h .= $indent . '<option value="' . oe($v) . '">' . oe(offers_plan_resolve($content, $tab, $v)['label'] ?? $v) . '</option>' . "\n";
     }
     if ($withLater) {
         $h .= $indent . '<option value="' . oe(OFFERS_MAINT_LATER_VALUE) . '">' . oe(OFFERS_MAINT_LATER_VALUE) . '</option>' . "\n";
     }
+    return $h;
+}
+
+/**
+ * Valeur reçue du formulaire (Hébergement / Maintenance) → offre, période et libellé au tarif en vigueur.
+ * La valeur est l'id de l'offre (« heb-essentiel ») ou « id:annuel ». Les anciennes valeurs, envoyées par
+ * une page restée ouverte, sont encore acceptées : data-form stocké (« Essentiel · VPS-1 (45 €/mois) »)
+ * et « <titre> · formule annuelle (… €/an) ». Le prix qu'elles contiennent n'est jamais repris.
+ * Renvoie null si la valeur ne correspond à aucune offre active et disponible de l'onglet.
+ */
+function offers_plan_resolve(array $content, string $tab, string $value): ?array
+{
+    if ($value === '') {
+        return null;
+    }
+    foreach (cs_offers_by_tab($content)[$tab] ?? [] as $o) {
+        if (!offers_is_available($o)) {
+            continue;
+        }
+        $title = trim((string) ($o['title'] ?? ''));
+        $form = trim((string) (($o['cta_data']['data-form'] ?? '') ?: $title));
+        $mo = (int) ($o['cta_data']['data-mo'] ?? 0);
+        if ($mo > 0 && cs_promo_active($o) && offers_start_price($o) > 0) {
+            $mo = offers_start_price($o);
+        }
+        $id = (string) ($o['id'] ?? '');
+        $yr = offers_annual_info($o);
+        if ($yr !== null && ($value === $id . OFFERS_ANNUAL_SUFFIX || $value === $yr['form'] || str_starts_with($value, $yr['form'] . ' ('))) {
+            return ['offer' => $o, 'period' => 'year', 'amount' => $yr['year'],
+                'label' => $title . ' — ' . $yr['year'] . ' €/an (formule annuelle)'];
+        }
+        if ($value === $id || $value === $form) {
+            return ['offer' => $o, 'period' => $mo > 0 ? 'month' : '', 'amount' => $mo,
+                'label' => $mo > 0 ? $title . ' — ' . $mo . ' €/mois' : $form];
+        }
+    }
+    return null;
+}
+
+/** Hébergement qui inclut déjà la maintenance (data-included), d'après la valeur reçue du formulaire. */
+function offers_plan_includes_maint(array $content, string $hebValue): bool
+{
+    $r = offers_plan_resolve($content, 'heb', $hebValue);
+    return $r !== null && !empty($r['offer']['cta_data']['data-included']);
+}
+
+/**
+ * Packs d'heures (offre Maintenance qui a des `packs`) : une seule source pour la carte, le formulaire,
+ * l'estimation et le serveur. Tarif horaire de base = prix de l'offre ; un nombre d'heures libre prend
+ * le tarif du plus grand pack atteint (ex. 39 €/h, 35 €/h dès 5 h, 32 €/h dès 10 h).
+ */
+function offers_pack_info(array $content): ?array
+{
+    foreach (cs_offers_by_tab($content)['maint'] ?? [] as $o) {
+        if (empty($o['packs']) || !is_array($o['packs']) || !offers_is_available($o)) {
+            continue;
+        }
+        $packs = [];
+        foreach ($o['packs'] as $p) {
+            $h = offers_nums((string) ($p['a'] ?? ''));
+            $price = offers_nums((string) ($p['b_main'] ?? ''));
+            if ($h === [] || $price === [] || $h[0] < 1) {
+                continue;
+            }
+            $hours = (int) $h[0];
+            $packs[$hours] = ['hours' => $hours, 'price' => (int) $price[0], 'rate' => (int) round($price[0] / $hours),
+                'label' => trim((string) ($p['a'] ?? ''))];
+        }
+        ksort($packs);
+        // Valeurs acceptées pour « Pack d'heures » : l'id (envoyé par le formulaire) et l'ancien data-form.
+        $legacy = trim((string) (($o['cta_data']['data-form'] ?? '') ?: ($o['title'] ?? '')));
+        return ['form' => (string) ($o['id'] ?? ''), 'forms' => array_values(array_unique([(string) ($o['id'] ?? ''), $legacy])),
+            'title' => trim((string) ($o['title'] ?? '')), 'base' => offers_start_price($o), 'packs' => array_values($packs)];
+    }
+    return null;
+}
+
+/** Tarif horaire applicable à un nombre d'heures libre. */
+function offers_pack_rate(array $info, int $hours): int
+{
+    $rate = (int) $info['base'];
+    foreach ($info['packs'] as $p) {
+        if ($hours >= $p['hours']) {
+            $rate = $p['rate'];
+        }
+    }
+    return $rate;
+}
+
+/** <option> du select « pack » : un choix vide (aucun pack implicite), les packs du ContentStore, puis « Autre ». */
+function offers_pack_options_html(array $content, string $indent = '            '): string
+{
+    $h = $indent . '<option value="">— Choisir un pack —</option>' . "\n";
+    $info = offers_pack_info($content);
+    foreach ($info['packs'] ?? [] as $p) {
+        $h .= $indent . '<option value="' . $p['hours'] . '" data-price="' . $p['price'] . '" data-rate="' . $p['rate'] . '">'
+            . oe($p['label']) . ' — ' . $p['price'] . ' € (' . $p['rate'] . ' €/h)</option>' . "\n";
+    }
+    $h .= $indent . '<option value="autre">Autre nombre d\'heures</option>' . "\n";
     return $h;
 }
 
@@ -250,7 +394,7 @@ function offers_price_html(array $offer, string $unitHtml): string
     $promo = $offer['promo'];
     $html  = '<s class="price-was">' . oe($price) . '</s> ';
     $html .= '<span class="price-now">' . oe((string) ($promo['price'] ?? '')) . '</span>' . $unitHtml;
-    $label = trim((string) ($promo['label'] ?? ''));
+    $label = offers_promo_tag((string) ($promo['label'] ?? ''), offers_nums($price), offers_nums((string) ($promo['price'] ?? '')));
     if ($label !== '') {
         $html .= ' <span class="promo-tag">' . oe($label) . '</span>';
     }
@@ -284,6 +428,21 @@ function offers_cta_html(array $o, string $indent): string
         . oe((string) ($o['cta_label'] ?? '')) . '</a>' . "\n";
 }
 
+/** Étiquette d'une carte sans les segments (séparés par « · ») dont tous les mots figurent déjà dans le titre. */
+function offers_card_tag(string $tag, string $title): string
+{
+    $words = static fn(string $s): array => array_filter(preg_split('/[^\p{L}\p{N}-]+/u', mb_strtolower($s)) ?: []);
+    $titleWords = $words($title);
+    $keep = [];
+    foreach (explode('·', $tag) as $seg) {
+        $seg = trim($seg);
+        if ($seg !== '' && array_diff($words($seg), $titleWords) !== []) {
+            $keep[] = $seg;
+        }
+    }
+    return implode(' · ', $keep);
+}
+
 /** Carte "offer" (onglet Création). */
 function offers_render_offer(array $o): string
 {
@@ -295,12 +454,13 @@ function offers_render_offer(array $o): string
     if (!empty($o['badge'])) {
         $h .= '        <span class="offer__badge">' . oe((string) $o['badge']) . '</span>' . "\n";
     }
-    // Le numéro (« OFFRE 01 ») n'est plus affiché ; l'étiquette seulement si elle ajoute une info au titre.
-    $tag = trim((string) ($o['tag'] ?? ''));
-    if ($tag !== '' && mb_strtolower($tag) !== mb_strtolower(trim((string) ($o['title'] ?? '')))) {
-        $h .= '        <div class="offer__top"><span class="tag">' . oe($tag) . '</span></div>' . "\n";
-    }
+    // Le numéro (« OFFRE 01 ») n'est plus affiché. L'étiquette passe sous le titre (titres alignés d'une carte
+    // à l'autre) et perd les segments qui répètent le titre (« Application · Full-stack » → « Full-stack »).
     $h .= '        <h3>' . oe((string) ($o['title'] ?? '')) . '</h3>' . "\n";
+    $tag = offers_card_tag((string) ($o['tag'] ?? ''), (string) ($o['title'] ?? ''));
+    if ($tag !== '') {
+        $h .= '        <span class="offer__kind">' . oe($tag) . '</span>' . "\n";
+    }
     $h .= '        <p class="offer__promise">' . oe((string) ($o['description'] ?? '')) . '</p>' . "\n";
     $h .= '        <div class="offer__inc fold"><b>Inclus</b>' . oe((string) ($o['inc'] ?? '')) . '</div>' . "\n";
     $h .= '        <div class="offer__price"><div class="lbl">' . oe((string) ($o['price_label'] ?? ''))

@@ -294,9 +294,9 @@ try {
 } catch (\Throwable $e) {
     $siteContent = cs_default_content();
 }
-// Maintenance / hébergement : liste blanche dérivée des offres actives du ContentStore (valeur = data-form de l'offre).
-$maintAllowed = array_merge(offers_plan_choices($siteContent, 'maint'), [OFFERS_MAINT_LATER_VALUE]);
-$hebergAllowed = offers_plan_choices($siteContent, 'heb');
+// Maintenance / hébergement : la valeur reçue est un identifiant d'offre active (data-form). Le serveur
+// en déduit l'offre, la période et le tarif EN VIGUEUR (promo comprise) : le mail reprend ce libellé,
+// jamais un prix envoyé par le navigateur. Une valeur inconnue est traitée comme « non précisée ».
 $offreId = $_POST["offre"] ?? '';
 $offre   = is_string($offreId) ? offers_contact_label($siteContent, $offreId) : '';
 $seoId = $_POST["referencement"] ?? '';
@@ -304,24 +304,36 @@ $seo = is_string($seoId) ? offers_seo_label($siteContent, $seoId) : '';
 if ($seo !== '') {
     $offre = ($offre !== '' ? $offre . ' + ' : '') . $seo;
 }
-$maintenance = in_array($_POST["maintenance"] ?? '', $maintAllowed, true) ? $_POST["maintenance"] : '';
-$hebergement = in_array($_POST["hebergement"] ?? '', $hebergAllowed, true) ? $_POST["hebergement"] : '';
-
-// Détail du pack d'heures — prix recalculé côté serveur (tarifs dégressifs : <5h = 39, 5-9h = 35, 10h+ = 32).
-if ($maintenance === "Pack d'heures") {
-    $hourRate = function (int $h): int { return $h < 5 ? 39 : ($h <= 9 ? 35 : 32); };
+$hebRaw   = is_string($_POST["hebergement"] ?? null) ? $_POST["hebergement"] : '';
+$maintRaw = is_string($_POST["maintenance"] ?? null) ? $_POST["maintenance"] : '';
+$hebergement = offers_plan_resolve($siteContent, 'heb', $hebRaw)['label'] ?? '';
+$packInfo = offers_pack_info($siteContent);
+if ($maintRaw === OFFERS_MAINT_LATER_VALUE) {
+    $maintenance = OFFERS_MAINT_LATER_VALUE;
+} elseif ($packInfo !== null && in_array($maintRaw, $packInfo['forms'], true)) {
+    // Pack d'heures : prix recalculé côté serveur à partir des packs du ContentStore.
+    $maintenance = $packInfo['title'] . ' (nombre d\'heures à préciser)';
     $pack = $_POST['pack'] ?? '';
-    if ($pack === '5') {
-        $maintenance = 'Pack 5 h (175 €)';
-    } elseif ($pack === '10') {
-        $maintenance = 'Pack 10 h (320 €)';
-    } elseif ($pack === 'autre') {
+    foreach ($packInfo['packs'] as $p) {
+        if ($pack === (string) $p['hours']) {
+            $maintenance = $p['label'] . ' (' . $p['price'] . ' €)';
+        }
+    }
+    if ($pack === 'autre') {
         $h = (int) ($_POST['hours'] ?? 0);
         if ($h >= 1 && $h <= 500) {
-            $r = $hourRate($h);
+            $r = offers_pack_rate($packInfo, $h);
             $maintenance = $h . ' h (≈ ' . ($h * $r) . ' €, ' . $r . ' €/h)';
         }
     }
+} else {
+    $maintenance = offers_plan_resolve($siteContent, 'maint', $maintRaw)['label'] ?? '';
+}
+// Hébergement qui inclut déjà la maintenance : un abonnement de maintenance n'est jamais compté en plus
+// (un pack d'heures reste possible, c'est une prestation ponctuelle distincte).
+if (offers_plan_includes_maint($siteContent, $hebRaw)
+    && ($m = offers_plan_resolve($siteContent, 'maint', $maintRaw)) !== null && $m['period'] !== '') {
+    $maintenance = 'Incluse dans l\'hébergement choisi';
 }
 
 if (
@@ -341,7 +353,7 @@ $spam = contact_spam_assessment($name, $email, $message);
 if ($spam['block']) {
     contact_log('spam_block', ['score' => $spam['score'], 'reasons' => $spam['reasons']]);
     http_response_code(200);
-    echo "Merci ! Votre demande a bien été envoyée. Je vous réponds sous 48h.";
+    echo "Merci ! Votre demande a bien été envoyée. Je vous réponds sous 48 h.";
     exit;
 }
 
@@ -460,7 +472,7 @@ if (!$spam['flag']) try {
     $ack->addAddress($email, preg_match('~https?:|www\.|@|\.[a-z]{2,}(/|$)~i', $name) ? '' : $name);
     $ack->addReplyTo($recipient, 'Théo Birost');
     $ack->isHTML(true);
-    $ack->Subject = 'Bien reçu — je reviens vers vous sous 48h';
+    $ack->Subject = 'Bien reçu — je reviens vers vous sous 48 h';
     $nameOk = !preg_match('~https?:|www\.|@|\.[a-z]{2,}(/|$)~i', $name);
     $ackName = $nameOk ? $name : '';
     $safeName = htmlspecialchars($ackName, ENT_QUOTES, 'UTF-8');
@@ -477,14 +489,14 @@ if (!$spam['flag']) try {
 </td></tr>
 <tr><td style="padding:26px 30px;color:#231F20;font-size:15px;line-height:1.6;">
 Bonjour{$greet},<br><br>
-Merci pour votre message, je l'ai bien reçu. Je reviens vers vous <b>sous 48h</b> (jours ouvrés) avec une première réponse ou un devis.<br><br>
+Merci pour votre message, je l'ai bien reçu. Je reviens vers vous <b>sous 48 h</b> (jours ouvrés) avec une première réponse ou un devis.<br><br>
 Si vous avez un document ou une précision à ajouter, répondez simplement à cet email.<br><br>
 À très vite,<br><b>Théo Birost</b><br>
 <a href="https://birostweb.fr" style="color:#F0451E;text-decoration:none;">birostweb.fr</a>
 </td></tr></table></td></tr></table>
 </body></html>
 HTML;
-    $ack->AltBody = "Bonjour" . ($ackName !== '' ? " $ackName" : '') . ",\n\nMerci pour votre message, je l'ai bien reçu. Je reviens vers vous sous 48h (jours ouvrés).\n\nÀ très vite,\nThéo Birost — birostweb.fr";
+    $ack->AltBody = "Bonjour" . ($ackName !== '' ? " $ackName" : '') . ",\n\nMerci pour votre message, je l'ai bien reçu. Je reviens vers vous sous 48 h (jours ouvrés).\n\nÀ très vite,\nThéo Birost — birostweb.fr";
     $ack->send();
 } catch (Exception $e) {
     // Ignoré : la notification principale, elle, est bien partie.
@@ -492,4 +504,4 @@ HTML;
 }
 
 http_response_code(200);
-echo "Merci ! Votre demande a bien été envoyée. Je vous réponds sous 48h.";
+echo "Merci ! Votre demande a bien été envoyée. Je vous réponds sous 48 h.";

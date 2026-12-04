@@ -517,7 +517,7 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
     <div class="sec-head">
       <span class="eyebrow">Réalisations</span>
       <h2 class="h2 reveal">Deux sites clients et quelques projets perso.</h2>
-      <p class="lead reveal">Les deux premiers ont été réalisés en stage pour de vrais clients et sont en ligne. Les autres sont des projets personnels, que j’ai conçus et développés seul.</p>
+      <p class="lead reveal">Les deux premiers ont été réalisés pendant mes stages et sont en ligne. Les autres sont des projets personnels, que j’ai conçus et développés seul.</p>
     </div>
     <div class="projects">
 
@@ -779,7 +779,6 @@ altcha-widget{display:block;margin:2px 0;--altcha-max-width:100%;--altcha-border
 <section class="section section--paper" id="faq" style="background:#DEDACD">
   <div class="wrap">
     <div class="sec-head">
-      <span class="eyebrow">FAQ</span>
       <h2 class="h2 reveal">Questions fréquentes</h2>
     </div>
     <div class="faq reveal">
